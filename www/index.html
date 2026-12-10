@@ -12,7 +12,6 @@
   .card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
   label { font-size: 13px; font-weight: 700; display: block; margin-top: 8px; }
   input { width: 100%; padding: 12px; margin: 4px 0 8px; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; }
-  textarea { width: 100%; padding: 12px; margin: 4px 0 8px; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; min-height: 70px; font-family: system-ui; }
   button { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #111; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
   .btn-menu { padding: 24px; font-size: 22px; margin-bottom: 14px; }
   .btn-menu small { display: block; font-size: 14px; font-weight: 400; color: #ddd; }
@@ -76,16 +75,6 @@
   .ticket .linea { border-top: 1px dashed #999; margin: 8px 0; }
   .ticket .fila { display: flex; justify-content: space-between; gap: 8px; }
   .ticket .chaleco { font-size: 13px; color: #333; }
-  .foto-box { background: #f9f9f9; border: 1px dashed #bbb; border-radius: 12px; padding: 10px; margin: 8px 0; text-align: center; }
-  .foto-box img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-top: 8px; display: none; }
-  .foto-box img.show { display: block; }
-  .muestra-card { background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); cursor: pointer; }
-  .muestra-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
-  .muestra-fotos img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; background: #eee; }
-  .tabs-muestra { display: flex; gap: 8px; margin-bottom: 12px; }
-  .tabs-muestra button { padding: 12px; font-size: 15px; }
-  .tabs-muestra button.active { background: #0a4ab5; }
-  .tabs-muestra button.inactive { background: #eee; color: #333; }
 </style>
 </head>
 <body>
@@ -97,12 +86,12 @@
   <div class="card">
     <label style="text-align: left;">Tu clave</label>
     <div style="display: flex; gap: 6px;">
-      <input id="clave" type="password" placeholder="Ej: Gaby" style="flex: 1;">
-      <button id="btn-ver" type="button" style="width: auto; padding: 12px 14px; background: #eee; color: #333; font-size: 13px;">👁 Ver</button>
+      <input id="clave" type="password" placeholder="Ej: Gaby" style="flex: 1;" onkeydown="if(event.key==='Enter') entrar()">
+      <button type="button" onclick="verClave()" style="width: auto; padding: 12px 14px; background: #eee; color: #333; font-size: 13px;">👁 Ver</button>
     </div>
-    <button id="btn-entrar">Entrar</button>
-    <p id="error-login" style="color: #c00; display: none;">Clave incorrecta</p>
-    <button id="btn-borrar-sesion" type="button" style="background: none; color: #888; font-size: 13px;">¿No te deja entrar? Borrar sesión</button>
+    <button type="button" onclick="entrar()">Entrar</button>
+    <p id="error-login" style="color: #c00; display: none;">Clave incorrecta, intenta con Gaby / Normis / Norbert</p>
+    <button type="button" onclick="borrarSesion()" style="background: none; color: #888; font-size: 13px;">¿No te deja entrar? Borrar sesión</button>
   </div>
 </div>
 
@@ -125,7 +114,6 @@
       <button class="btn-menu" onclick="ir('pedidos')">📝 Hacer un pedido<small>Crear un pedido nuevo</small></button>
       <button class="btn-menu" onclick="ir('guardados')" style="background: #0a4ab5;">📦 Pedidos Guardados<small>Ver lo que falta por pagar</small></button>
       <button class="btn-menu" onclick="ir('reporte')" style="background: #ff8c00;">🚚 Reporte de entrega<small>Marcar Listo</small></button>
-      <button class="btn-menu" onclick="ir('muestrario')" style="background: #7b2fbf;">📸 Muestrario<small>Ver muestras y agregar nuevas</small></button>
       <p id="txt-permiso" style="text-align: center; color: #888; font-size: 13px;"></p>
     </div>
 
@@ -147,8 +135,8 @@
           <span id="txt-tiempo-voz" style="color: #c00; font-weight: 800; font-size: 12px;"></span>
           <p style="font-size: 12px; color: #888; margin: 4px 0;">Graba aquí mismo, sin salir de la app</p>
           <div class="nota-voz-btns">
-            <button id="btn-grabar" class="btn-grabar" onclick="toggleGrabacion()">● Grabar</button>
-            <button id="btn-borrar-voz" class="btn-borrar" onclick="borrarNotaVoz()" style="display: none;">🗑 Borrar</button>
+            <button class="btn-grabar" onclick="toggleGrabacion()">● Grabar</button>
+            <button class="btn-borrar" onclick="borrarNotaVoz()" style="display: none;" id="btn-borrar-voz">🗑 Borrar</button>
           </div>
           <div id="audio-preview"></div>
           <p id="aviso-permiso-voz" style="font-size: 12px; color: #c00; display: none;"></p>
@@ -190,44 +178,6 @@
       </div>
     </div>
 
-    <div id="sec-muestrario" style="display: none;">
-      <button class="btn-back" onclick="ir('menu')">← Volver al menú</button>
-      <div class="card">
-        <h3 style="margin: 0;">📸 Muestrario</h3>
-        <p class="small">Sube 2 fotos y una descripción por muestra.</p>
-        <div class="tabs-muestra">
-          <button id="tab-nueva" class="active" onclick="mostrarTabMuestra('nueva')">➕ Nueva muestra</button>
-          <button id="tab-lista" class="inactive" onclick="mostrarTabMuestra('lista')">🖼️ Muestras (<span id="num-muestras">0</span>)</button>
-        </div>
-
-        <div id="vista-nueva-muestra">
-          <label>Nombre de la muestra</label>
-          <input id="muestra-nombre" placeholder="Ej: Chaleco Amarillo Gabardina">
-          <label>Foto 1</label>
-          <div class="foto-box">
-            <span style="font-size: 13px; color: #666;">Toca para elegir Foto 1</span>
-            <input id="input-foto1" type="file" accept="image/*" onchange="cargarFotoMuestra(1, this)" style="margin-top: 8px;">
-            <img id="preview-foto1" src="">
-            <button type="button" onclick="quitarFotoMuestra(1)" style="background: #eee; color: #c00; margin-top: 8px; padding: 8px; font-size: 13px; display: none;" id="btn-quitar-foto1">🗑 Quitar Foto 1</button>
-          </div>
-          <label>Foto 2</label>
-          <div class="foto-box">
-            <span style="font-size: 13px; color: #666;">Toca para elegir Foto 2</span>
-            <input id="input-foto2" type="file" accept="image/*" onchange="cargarFotoMuestra(2, this)" style="margin-top: 8px;">
-            <img id="preview-foto2" src="">
-            <button type="button" onclick="quitarFotoMuestra(2)" style="background: #eee; color: #c00; margin-top: 8px; padding: 8px; font-size: 13px; display: none;" id="btn-quitar-foto2">🗑 Quitar Foto 2</button>
-          </div>
-          <label>Descripción</label>
-          <textarea id="muestra-desc" placeholder="Ej: Tela Gabardina, color Amarillo, talla M, $260..."></textarea>
-          <button onclick="guardarMuestra()">💾 Guardar muestra</button>
-        </div>
-
-        <div id="vista-lista-muestras" style="display: none;">
-          <div id="lista-muestras"></div>
-        </div>
-      </div>
-    </div>
-
     <div id="sec-total" style="display: none;">
       <button class="btn-back" onclick="ir('menu')">← Volver</button>
       <div class="card">
@@ -251,7 +201,7 @@
 <div id="modal-ticket" class="modal-bg">
   <div class="modal">
     <div id="ticket-contenido"></div>
-    <button id="btn-compartir-ticket" onclick="compartirTicketImagen()" style="background: #0a4ab5; margin-top: 10px; padding: 11px; font-size: 14px;">📤 Compartir imagen del ticket</button>
+    <button onclick="compartirTicketImagen()" style="background: #0a4ab5; margin-top: 10px; padding: 11px; font-size: 14px;">📤 Compartir imagen del ticket</button>
     <button onclick="compartirWhatsAppNumero()" style="background: #25D366; margin-top: 8px; padding: 11px; font-size: 14px;">💬 WhatsApp al número del pedido</button>
     <p id="txt-numero-whatsapp" style="font-size: 12px; color: #666; text-align: center; margin: 6px 0 0;"></p>
     <button onclick="pasarACopiar()" style="margin-top: 8px; padding: 11px; font-size: 14px;">📋 Copiar este pedido</button>
@@ -270,13 +220,6 @@
   </div>
 </div>
 
-<div class="modal-bg" id="modal-muestra">
-  <div class="modal" style="max-width: 380px;">
-    <div id="muestra-detalle"></div>
-    <button onclick="cerrarMuestra()" style="background: #eee; color: #333; margin-top: 8px; padding: 11px; font-size: 14px;">Cerrar</button>
-  </div>
-</div>
-
 <script type="module">
   import { VoiceRecorder } from 'https://cdn.jsdelivr.net/npm/capacitor-voice-recorder@6.0.0/dist/esm/index.js';
   window.VoiceRecorderPlugin = VoiceRecorder;
@@ -292,25 +235,30 @@ function pa() { return U !== 'Normis'; }
 function pr() { return U !== 'Gaby'; }
 function verClave() {
   let i = document.getElementById('clave');
-  let b = document.getElementById('btn-ver');
-  if (i.type === 'password') { i.type = 'text'; b.innerText = '🙈 Ocultar'; }
-  else { i.type = 'password'; b.innerText = '👁 Ver'; }
+  if (!i) return;
+  i.type = (i.type === 'password' ? 'text' : 'password');
 }
 function borrarSesion() {
   try { localStorage.removeItem('usuario_gaby'); } catch(e) {}
   U = '';
   document.getElementById('login').style.display = 'block';
   document.getElementById('app').style.display = 'none';
+  let c = document.getElementById('clave');
+  if (c) c.value = '';
 }
 function entrar() {
-  let raw = document.getElementById('clave').value.trim().toLowerCase();
+  let el = document.getElementById('clave');
+  let raw = el ? el.value.trim().toLowerCase() : '';
   if (M[raw]) {
     U = M[raw];
     try { localStorage.setItem('usuario_gaby', U); } catch(e) {}
-    document.getElementById('clave').value = '';
+    if (el) el.value = '';
+    let err = document.getElementById('error-login');
+    if (err) err.style.display = 'none';
     mostrarApp();
   } else {
-    document.getElementById('error-login').style.display = 'block';
+    let err = document.getElementById('error-login');
+    if (err) err.style.display = 'block';
   }
 }
 function salir() {
@@ -318,7 +266,8 @@ function salir() {
   U = '';
   document.getElementById('login').style.display = 'block';
   document.getElementById('app').style.display = 'none';
-  document.getElementById('clave').value = '';
+  let c = document.getElementById('clave');
+  if (c) c.value = '';
 }
 function mostrarApp() {
   if (!U) {
@@ -341,13 +290,6 @@ function mostrarApp() {
     : '<div class="aviso">👀 Solo puedes ver. No puedes marcar Listo.</div>';
   mostrar();
 }
-document.addEventListener('DOMContentLoaded', function() {
-  document.getElementById('btn-entrar').addEventListener('click', entrar);
-  document.getElementById('btn-ver').addEventListener('click', verClave);
-  document.getElementById('btn-borrar-sesion').addEventListener('click', borrarSesion);
-  document.getElementById('clave').addEventListener('keypress', function(e) { if (e.key === 'Enter') entrar(); });
-  if (U) mostrarApp();
-});
 let pedidos = [];
 try { pedidos = JSON.parse(localStorage.getItem('pedidos_gaby') || localStorage.getItem('pedidos') || '[]'); } catch(e) { pedidos = []; }
 pedidos = pedidos.map(function(p) {
@@ -370,18 +312,16 @@ pedidos = pedidos.map(function(p) {
   return p;
 });
 let cantSel = 0, deptoSel = '', chalecosSel = [], abierto = -1, carpetaAbierta = false, copiarIdx = -1, ticketIdx = -1, notaVozActual = '', grabando = false, timerVoz = null, segVoz = 0;
-let muestras = [];
-try { muestras = JSON.parse(localStorage.getItem('muestras_gaby') || '[]'); } catch(e) { muestras = []; }
-let foto1Temp = '', foto2Temp = '', tabMuestraActual = 'nueva';
 function mostrarErrorVoz(m) {
   let e = document.getElementById('aviso-permiso-voz');
   e.style.display = 'block';
   e.innerText = '⚠️ ' + m;
 }
 function actualizarVistaVoz() {
-  let b = document.getElementById('btn-grabar');
+  let b = document.querySelector('.btn-grabar');
   let bb = document.getElementById('btn-borrar-voz');
   let pv = document.getElementById('audio-preview');
+  if (!b || !bb || !pv) return;
   if (grabando) { b.innerText = '■ Parar (' + segVoz + 's)'; b.classList.add('grabando'); }
   else { b.innerText = notaVozActual ? '↻ Grabar otra vez' : '● Grabar'; b.classList.remove('grabando'); }
   if (notaVozActual) {
@@ -419,10 +359,12 @@ async function toggleGrabacion() {
 function borrarNotaVoz() { notaVozActual = ''; actualizarVistaVoz(); }
 function renderOpts() {
   let d = ['Aeromexico', 'Cargo', 'Connect', 'Marina', 'Remolque', 'Servicio'];
-  document.getElementById('deptos').innerHTML = d.map(function(t) {
+  let elD = document.getElementById('deptos');
+  if (elD) elD.innerHTML = d.map(function(t) {
     return '<div class="opt ' + (deptoSel === t ? 'sel' : '') + '" onclick="deptoSel=\'' + t + '\';renderOpts()">' + t + '</div>';
   }).join('');
-  document.getElementById('cantidades').innerHTML = [1, 2, 3, 4, 5].map(function(n) {
+  let elC = document.getElementById('cantidades');
+  if (elC) elC.innerHTML = [1, 2, 3, 4, 5].map(function(n) {
     return '<div class="opt ' + (cantSel === n ? 'sel' : '') + '" onclick="elegirCant(' + n + ')">' + n + '</div>';
   }).join('');
   renderChalecos();
@@ -450,6 +392,7 @@ function toggleMulti(i, tipo, v) {
 }
 function renderChalecos() {
   let c = document.getElementById('chalecos-container');
+  if (!c) return;
   if (!cantSel) { c.innerHTML = '<p style="color:#888;font-size:13px;">Primero elige la cantidad</p>'; return; }
   let tallas = ['XCH', 'CH', 'M', 'G', 'XL', 'XL1', 'XL2'];
   let telas = ['Gabardina', 'Lisa', 'Puntitos', 'Red'];
@@ -472,7 +415,9 @@ function renderChalecos() {
 }
 renderOpts();
 function calc() {
-  let ab = parseFloat(document.getElementById('abono').value || 0);
+  let inp = document.getElementById('abono');
+  if (!inp) return { total: 0, resta: 0 };
+  let ab = parseFloat(inp.value || 0);
   let total = 0, det = [];
   chalecosSel.forEach(function(ch, idx) {
     if (ch.talla) { total += P[ch.talla]; det.push('Chaleco ' + (idx + 1) + ' ' + ch.talla + ' $' + P[ch.talla]); }
@@ -489,15 +434,11 @@ function guardar() {
   try { localStorage.setItem('pedidos_gaby', JSON.stringify(pedidos)); } catch(e) {}
   mostrar();
 }
-function guardarMuestras() {
-  try { localStorage.setItem('muestras_gaby', JSON.stringify(muestras)); } catch(e) { alert('La foto está muy pesada, intenta con una foto más chica'); }
-  mostrarMuestras();
-}
 function ir(v) {
-  ['menu', 'pedidos', 'guardados', 'reporte', 'muestrario', 'total', 'falta'].forEach(function(s) {
-    document.getElementById(s === 'menu' ? 'menu' : 'sec-' + s).style.display = (v === s ? 'block' : 'none');
+  ['menu', 'pedidos', 'guardados', 'reporte', 'total', 'falta'].forEach(function(s) {
+    let el = document.getElementById(s === 'menu' ? 'menu' : 'sec-' + s);
+    if (el) el.style.display = (v === s ? 'block' : 'none');
   });
-  if (v === 'muestrario') mostrarTabMuestra(tabMuestraActual);
   mostrar();
   window.scrollTo(0, 0);
 }
@@ -593,7 +534,8 @@ function verTicket(i) {
     '<div class="fila"><span>Resta:</span><b>' + (x.resta === 0 ? '$0' : '$' + x.resta) + '</b></div>' +
     '<div class="fila"><span>Estado:</span><span>' + (x.pagado ? 'Pagado' : 'Falta pagar') + ' / ' + (x.listo ? 'Listo' : 'No listo') + '</span></div>' +
     '<div class="linea"></div><p style="text-align:center;margin:0;font-size:12px;color:#666;">Gracias por tu pedido</p></div>';
-  document.getElementById('txt-numero-whatsapp').innerText = x.telefono ? 'Se enviará a: ' + x.telefono : 'Este pedido no tiene teléfono. Si picas WhatsApp te pedirá el número.';
+  let tn = document.getElementById('txt-numero-whatsapp');
+  if (tn) tn.innerText = x.telefono ? 'Se enviará a: ' + x.telefono : 'Este pedido no tiene teléfono. Si picas WhatsApp te pedirá el número.';
   document.getElementById('modal-ticket').style.display = 'flex';
 }
 function cerrarTicket() { document.getElementById('modal-ticket').style.display = 'none'; }
@@ -649,10 +591,180 @@ function descargarImagenTicket(x, blob) {
 async function compartirTicketImagen() {
   if (ticketIdx < 0 || !pedidos[ticketIdx]) { alert('Primero abre un ticket'); return; }
   let x = pedidos[ticketIdx];
-  let btn = document.getElementById('btn-compartir-ticket');
-  let viejo = btn.innerText;
-  btn.innerText = '⏳ Creando imagen...';
   try {
     let cv = dibujarTicketImagen(x);
     let blob = await new Promise(function(res) { cv.toBlob(res, 'image/png'); });
-    if (!blob) throw new Error('no
+    if (!blob) throw new Error('no blob');
+    let file = new File([blob], 'ticket-' + x.c.replace(/\s+/g, '-') + '.png', { type: 'image/png' });
+    if (navigator.share) {
+      try {
+        await navigator.share({ files: [file], title: 'Ticket - ' + x.c, text: 'Ticket de ' + x.c });
+        return;
+      } catch(e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    descargarImagenTicket(x, blob);
+    alert('Imagen descargada ✅ Ahora la puedes mandar por WhatsApp desde tu galería');
+  } catch(e) {
+    alert('No se pudo compartir la imagen: ' + (e.message || e));
+  }
+}
+async function compartirWhatsAppNumero() {
+  if (ticketIdx < 0 || !pedidos[ticketIdx]) { alert('Primero abre un ticket'); return; }
+  let x = pedidos[ticketIdx];
+  let tel = (x.telefono || '').trim();
+  if (!tel) {
+    tel = prompt('Este pedido no tiene teléfono. Escribe el número a donde mandar el ticket (10 dígitos):', '');
+    if (!tel) return;
+    x.telefono = tel;
+    guardar();
+  }
+  let numero = limpiarTelefono(tel);
+  if (numero.length < 12) {
+    alert('El número no se ve completo. Debe ser 10 dígitos, ej: 55 1234 5678');
+    return;
+  }
+  try {
+    let cv = dibujarTicketImagen(x);
+    let blob = await new Promise(function(res) { cv.toBlob(res, 'image/png'); });
+    let file = new File([blob], 'ticket-' + x.c.replace(/\s+/g, '-') + '.png', { type: 'image/png' });
+    if (navigator.share) {
+      try {
+        await navigator.share({ files: [file], title: 'Ticket - ' + x.c, text: textoTicketCorto(x) });
+        return;
+      } catch(e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+  } catch(e) {}
+  let cv2 = dibujarTicketImagen(x);
+  let blob2 = await new Promise(function(res) { cv2.toBlob(res, 'image/png'); });
+  descargarImagenTicket(x, blob2);
+  let texto = encodeURIComponent(textoTicketCorto(x) + '\n\nTe acabo de descargar la imagen del ticket, te la mando aquí mismo 👆');
+  window.open('https://wa.me/' + numero + '?text=' + texto, '_blank');
+  alert('Imagen descargada ✅ Ya te abrí el WhatsApp a ' + tel + '. En WhatsApp pica el clip 📎 y manda la imagen que se descargó.');
+}
+function pasarACopiar() {
+  cerrarTicket();
+  copiarIdx = ticketIdx;
+  let x = pedidos[ticketIdx];
+  document.getElementById('modal-texto').innerText = 'Vas a copiar el pedido de ' + x.c + ' (' + x.depto + ' - ' + x.cant + ' Chaleco(s)).';
+  document.getElementById('input-nuevo-nombre').value = x.c;
+  document.getElementById('modal-copiar').style.display = 'flex';
+}
+function cerrarModal() { document.getElementById('modal-copiar').style.display = 'none'; copiarIdx = -1; }
+function confirmarCopiar() {
+  if (copiarIdx < 0) return;
+  let o = pedidos[copiarIdx];
+  let nn = document.getElementById('input-nuevo-nombre').value.trim() || o.c;
+  let ahora = new Date();
+  let copia = JSON.parse(JSON.stringify(o));
+  copia.c = nn; copia.ab = 0; copia.resta = copia.total; copia.pagado = false; copia.listo = false;
+  copia.fecha = ahora.toLocaleString(); copia.fechaNum = ahora.getTime(); copia.por = U || 'Copia';
+  pedidos.unshift(copia);
+  guardar(); cerrarModal();
+  alert('Pedido copiado ✅ para ' + nn);
+  ir('guardados');
+}
+function htmlPedidoDetalle(x, i) {
+  let pct = x.total > 0 ? Math.min(100, Math.round((x.ab / x.total) * 100)) : 0;
+  let abonoHTML = '';
+  if (pa()) {
+    abonoHTML = '<div class="abono-box"><label style="margin:0;">Sumar abono</label><input id="abono-mas-' + i + '" type="number" placeholder="$ ¿Cuánto abonó?"><button class="btn-sumar" onclick="sumarAbono(' + i + ');event.stopPropagation()">+ Sumar Abono</button></div>';
+  } else {
+    abonoHTML = '<div class="abono-box"><p style="margin:0;color:#888;font-size:13px;">👀 Solo puedes ver. No puedes abonar.</p></div>';
+  }
+  let ct = '';
+  if (x.chalecos) ct = x.chalecos.map(function(ch, idx) {
+    return 'Chaleco ' + (idx + 1) + ': Talla ' + (ch.talla || '-') + ' | Tela ' + (ch.telas ? ch.telas.join(' + ') : '-') + ' | Color ' + (ch.colores ? ch.colores.join(' + ') : '-');
+  }).join('<br>');
+  let isOpen = abierto === i;
+  let nota = x.notaVoz ? '<div style="margin:8px 0;"><span class="nota-mini">🎤 Tiene nota de voz</span><audio controls src="' + x.notaVoz + '"></audio></div>' : '';
+  return '<div><div class="pedido-mini" onclick="toggleDetalle(' + i + ')"><div><b>' + x.c + ' ' + (x.notaVoz ? '🎤' : '') + '</b><br><span class="small">' + x.depto + ' • ' + x.cant + ' Chaleco(s) • ' + (x.telefono ? '📱 ' + x.telefono + ' • ' : '') + (isOpen ? '▼ Cerrar' : '▶ Ver detalle') + '</span><br><button class="img-btn" onclick="verTicket(' + i + ');event.stopPropagation()">🧾 Ver ticket</button></div><div style="text-align:right;"><div style="font-size:12px;color:#888;">Falta pagar</div><div class="resta ' + (x.resta === 0 ? 'ok' : '') + '">' + (x.resta === 0 ? '✅ $0' : '$' + x.resta) + '</div></div></div><div class="detalle ' + (isOpen ? 'show' : '') + '"><span class="small">' + ct + '<br>Tel: ' + (x.telefono || '-') + ' | ' + (x.fecha || '') + ' | Por: ' + (x.por || '--') + '</span><br>' + nota + '<span class="small">Total: $' + x.total + ' | Abono: $' + x.ab + ' | Resta: $' + x.resta + '</span><br><div class="progress"><div style="width:' + pct + '%"></div></div><small>' + pct + '% pagado</small><br>' + (x.pagado ? '<span class="badge badge-pagado">✓ Pagado</span>' : '<span class="badge badge-no">○ Falta $' + x.resta + '</span>') + ' ' + (x.listo ? '<span class="badge badge-listo">✓ Listo</span>' : '<span class="badge badge-no">○ No Listo</span>') + '<br>' + abonoHTML + '<button class="img-btn" onclick="verTicket(' + i + ');event.stopPropagation()">🧾 Ver ticket</button>' + (pa() ? '<button class="del" onclick="eliminar(' + i + ');event.stopPropagation()">🗑 Eliminar</button>' : '') + '</div></div>';
+}
+function mostrar() {
+  let activos = pedidos.map(function(p, idx) { return { p: p, idx: idx }; }).filter(function(o) { return !(o.p.listo && o.p.pagado); });
+  let archivados = pedidos.map(function(p, idx) { return { p: p, idx: idx }; }).filter(function(o) { return (o.p.listo && o.p.pagado); });
+  archivados.sort(function(a, b) { return (b.p.fechaNum || 0) - (a.p.fechaNum || 0); });
+  let totG = 0, faltaTotal = 0;
+  pedidos.forEach(function(x) { totG += x.total; faltaTotal += x.resta; });
+  let h = '';
+  activos.forEach(function(o) { h += htmlPedidoDetalle(o.p, o.idx); });
+  if (!activos.length) h = '<p style="color:#888;">No hay pedidos activos.</p>';
+  let elLista = document.getElementById('lista');
+  if (elLista) elLista.innerHTML = h;
+  document.getElementById('num-completados').innerText = archivados.length;
+  document.getElementById('txt-carpeta').innerText = carpetaAbierta ? '▼ Cerrar' : '▶ Toca para ver - Toca un nombre para ver ticket';
+  let ha = '';
+  archivados.forEach(function(o) {
+    ha += '<div class="completado-item" onclick="verTicket(' + o.idx + ')"><div><b>' + o.p.c + '</b><br><span class="small">' + o.p.depto + ' • Toca para ver ticket</span></div><div style="text-align:right;"><span style="font-size:12px;color:#888;">' + (o.p.fecha || '') + '</span><br><span style="font-size:14px;">🧾 Ver ticket ▶</span></div></div>';
+  });
+  if (!archivados.length) ha = '<p style="color:#888;">Aún no hay completados.</p>';
+  let elArch = document.getElementById('lista-archivados');
+  if (elArch) { elArch.innerHTML = ha; elArch.style.display = carpetaAbierta ? 'block' : 'none'; }
+  let hr = '';
+  let puedeRep = pr();
+  pedidos.forEach(function(x, i) {
+    hr += '<div class="reporte-item"><div class="info"><b>' + x.c + ' ' + (x.notaVoz ? '🎤' : '') + '</b><br><span class="small">' + x.depto + '</span></div><span class="badge ' + (x.pagado ? 'badge-pagado' : 'badge-no') + '">' + (x.pagado ? '✓ Pagado' : '○ Falta $' + x.resta) + '</span>' + (puedeRep ? '<label class="check-box ' + (x.listo ? 'on-listo' : '') + '" style="flex:0 0 95px;"><input type="checkbox" ' + (x.listo ? 'checked' : '') + ' onchange="toggle(' + i + ',\'listo\')"> Listo</label>' : '<label class="check-box disabled" style="flex:0 0 95px;"><input type="checkbox" disabled ' + (x.listo ? 'checked' : '') + '> ' + (x.listo ? '✓ Listo' : '○ Listo') + '</label>') + '</div>';
+  });
+  if (!pedidos.length) hr = '<p style="color:#888;">Aún no hay clientes.</p>';
+  let elRep = document.getElementById('lista-reporte');
+  if (elRep) elRep.innerHTML = hr;
+  let lt = '';
+  let ord = pedidos.map(function(p, idx) { return { p: p, idx: idx }; }).sort(function(a, b) { return (b.p.fechaNum || 0) - (a.p.fechaNum || 0); });
+  ord.forEach(function(o) {
+    lt += '<div class="lista-simple-item"><div><b>' + o.p.c + ' ' + (o.p.notaVoz ? '🎤' : '') + '</b><br><span class="small">' + (o.p.fecha || '') + ' • ' + o.p.depto + '</span></div><div style="text-align:right;"><b>$' + o.p.total + '</b><br><span style="color:' + (o.p.resta === 0 ? '#0a6b0a' : '#c00') + ';">' + (o.p.resta === 0 ? '✅ Pagado' : 'Falta $' + o.p.resta) + '</span></div></div>';
+  });
+  if (!pedidos.length) lt = '<p style="color:#888;">No hay pedidos.</p>';
+  let elTot = document.getElementById('lista-total');
+  if (elTot) elTot.innerHTML = lt;
+  let elTT = document.getElementById('total-total');
+  if (elTT) elTT.innerText = 'Total general: $' + totG;
+  let deudores = pedidos.map(function(p, idx) { return { p: p, idx: idx }; }).filter(function(o) { return o.p.resta > 0; }).sort(function(a, b) { return (a.p.fechaNum || 0) - (b.p.fechaNum || 0); });
+  let lf = '';
+  deudores.forEach(function(o) {
+    lf += '<div class="lista-simple-item"><div><b>' + o.p.c + '</b><br><span class="small">' + (o.p.fecha || '') + '</span></div><div style="text-align:right;"><b style="color:#c00;">Falta $' + o.p.resta + '</b><br><span class="small">Total $' + o.p.total + '</span></div></div>';
+  });
+  if (!deudores.length) lf = '<p style="color:#0a6b0a;">✅ Nadie debe. Todo pagado.</p>';
+  let elF = document.getElementById('lista-falta');
+  if (elF) elF.innerHTML = lf;
+  let elTF = document.getElementById('total-falta');
+  if (elTF) elTF.innerText = 'Falta cobrar total: $' + faltaTotal;
+  document.getElementById('r-total').innerText = pedidos.length;
+  document.getElementById('r-total-dinero').innerText = '$' + totG;
+  document.getElementById('r-resta').innerText = '$' + faltaTotal;
+  document.getElementById('r-pagado').innerText = pedidos.filter(function(x) { return x.pagado; }).length;
+  document.getElementById('r-listo').innerText = pedidos.filter(function(x) { return x.listo; }).length;
+}
+window.ir = ir;
+window.agregar = agregar;
+window.eliminar = eliminar;
+window.toggle = toggle;
+window.sumarAbono = sumarAbono;
+window.toggleDetalle = toggleDetalle;
+window.toggleCarpeta = toggleCarpeta;
+window.verTicket = verTicket;
+window.cerrarTicket = cerrarTicket;
+window.compartirTicketImagen = compartirTicketImagen;
+window.compartirWhatsAppNumero = compartirWhatsAppNumero;
+window.pasarACopiar = pasarACopiar;
+window.cerrarModal = cerrarModal;
+window.confirmarCopiar = confirmarCopiar;
+window.mostrar = mostrar;
+window.mostrarApp = mostrarApp;
+window.toggleGrabacion = toggleGrabacion;
+window.borrarNotaVoz = borrarNotaVoz;
+window.elegirCant = elegirCant;
+window.elegirTallaUnica = elegirTallaUnica;
+window.toggleMulti = toggleMulti;
+window.renderOpts = renderOpts;
+window.calc = calc;
+window.entrar = entrar;
+window.salir = salir;
+window.verClave = verClave;
+window.borrarSesion = borrarSesion;
+if (U) mostrarApp();
+</script>
+</body>
+</html>
