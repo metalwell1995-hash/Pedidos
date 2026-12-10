@@ -124,7 +124,7 @@
         <label>Nombre</label>
         <input id="nombre" placeholder="Nombre del cliente">
         <label>Teléfono (Opcional)</label>
-        <input id="telefono" type="tel" placeholder="Opcional">
+        <input id="telefono" type="tel" placeholder="Opcional - Ej: 55 1234 5678">
         <label>Departamento</label>
         <div class="opt-row" id="deptos"></div>
         <label>Cantidad - Chalecos (Toca otra vez para quitar)</label>
@@ -201,7 +201,9 @@
 <div id="modal-ticket" class="modal-bg">
   <div class="modal">
     <div id="ticket-contenido"></div>
-    <button id="btn-compartir-ticket" onclick="compartirTicketImagen()" style="background: #0a4ab5; margin-top: 10px; padding: 11px; font-size: 14px;">📤 Compartir ticket (imagen)</button>
+    <button id="btn-compartir-ticket" onclick="compartirTicketImagen()" style="background: #0a4ab5; margin-top: 10px; padding: 11px; font-size: 14px;">📤 Compartir imagen del ticket</button>
+    <button onclick="compartirWhatsAppNumero()" style="background: #25D366; margin-top: 8px; padding: 11px; font-size: 14px;">💬 WhatsApp al número del pedido</button>
+    <p id="txt-numero-whatsapp" style="font-size: 12px; color: #666; text-align: center; margin: 6px 0 0;"></p>
     <button onclick="pasarACopiar()" style="margin-top: 8px; padding: 11px; font-size: 14px;">📋 Copiar este pedido</button>
     <button onclick="cerrarTicket()" style="background: #eee; color: #333; margin-top: 8px; padding: 11px; font-size: 14px;">Cerrar</button>
   </div>
@@ -484,6 +486,26 @@ function sumarAbono(i) {
 }
 function toggleDetalle(i) { abierto = (abierto === i ? -1 : i); mostrar(); }
 function toggleCarpeta() { carpetaAbierta = !carpetaAbierta; mostrar(); }
+function limpiarTelefono(tel) {
+  let solo = (tel || '').replace(/\D/g, '');
+  if (solo.length === 10) solo = '52' + solo;
+  if (solo.length === 11 && solo.charAt(0) === '1') solo = '52' + solo.slice(1);
+  return solo;
+}
+function textoTicketCorto(x) {
+  let l = [];
+  l.push('TICKET - GABY Y NORMIS');
+  l.push('Cliente: ' + x.c);
+  l.push('Depto: ' + x.depto);
+  if (x.chalecos) {
+    x.chalecos.forEach(function(c, idx) {
+      l.push('Chaleco ' + (idx + 1) + ': ' + (c.talla || '-') + ' - ' + (c.telas ? c.telas.join(' + ') : '-') + ' - ' + (c.colores ? c.colores.join(' + ') : '-'));
+    });
+  }
+  l.push('Total: $' + x.total + ' | Abono: $' + x.ab + ' | Resta: $' + x.resta);
+  l.push('Gracias por tu pedido');
+  return l.join('\n');
+}
 function verTicket(i) {
   ticketIdx = i;
   let x = pedidos[i];
@@ -506,6 +528,7 @@ function verTicket(i) {
     '<div class="fila"><span>Resta:</span><b>' + (x.resta === 0 ? '$0' : '$' + x.resta) + '</b></div>' +
     '<div class="fila"><span>Estado:</span><span>' + (x.pagado ? 'Pagado' : 'Falta pagar') + ' / ' + (x.listo ? 'Listo' : 'No listo') + '</span></div>' +
     '<div class="linea"></div><p style="text-align:center;margin:0;font-size:12px;color:#666;">Gracias por tu pedido</p></div>';
+  document.getElementById('txt-numero-whatsapp').innerText = x.telefono ? 'Se enviará a: ' + x.telefono : 'Este pedido no tiene teléfono. Si picas WhatsApp te pedirá el número.';
   document.getElementById('modal-ticket').style.display = 'flex';
 }
 function cerrarTicket() { document.getElementById('modal-ticket').style.display = 'none'; }
@@ -523,7 +546,7 @@ function dibujarTicketImagen(x) {
   ctx.strokeStyle = '#999999'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(W - 20, y); ctx.stroke(); ctx.setLineDash([]);
   y += 30; ctx.textAlign = 'left'; ctx.fillStyle = '#111111';
   function fila(a, b, bold) {
-    ctx.font = '400 16px sans-serif'; ctx.fillText(a, 20, y);
+    ctx.font = '400 16px sans-serif'; ctx.fillText(a, 16, y);
     ctx.font = bold ? '800 16px sans-serif' : '400 16px sans-serif';
     ctx.textAlign = 'right'; ctx.fillText(b, W - 20, y); ctx.textAlign = 'left'; y += 28;
   }
@@ -549,37 +572,77 @@ function dibujarTicketImagen(x) {
   y += 30; ctx.textAlign = 'center'; ctx.font = '400 13px sans-serif'; ctx.fillStyle = '#666666'; ctx.fillText('Gracias por tu pedido', W / 2, y);
   return cv;
 }
+function descargarImagenTicket(x, blob) {
+  let nombre = 'ticket-' + x.c.replace(/\s+/g, '-') + '.png';
+  let url = URL.createObjectURL(blob);
+  let a = document.createElement('a');
+  a.href = url; a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+  return nombre;
+}
 async function compartirTicketImagen() {
   if (ticketIdx < 0 || !pedidos[ticketIdx]) { alert('Primero abre un ticket'); return; }
   let x = pedidos[ticketIdx];
   let btn = document.getElementById('btn-compartir-ticket');
-  let textoViejo = btn.innerText;
+  let viejo = btn.innerText;
   btn.innerText = '⏳ Creando imagen...';
   try {
     let cv = dibujarTicketImagen(x);
     let blob = await new Promise(function(res) { cv.toBlob(res, 'image/png'); });
     if (!blob) throw new Error('no blob');
-    let nombre = 'ticket-' + x.c.replace(/\s+/g, '-') + '.png';
-    let file = new File([blob], nombre, { type: 'image/png' });
+    let file = new File([blob], 'ticket-' + x.c.replace(/\s+/g, '-') + '.png', { type: 'image/png' });
     if (navigator.share) {
       try {
         await navigator.share({ files: [file], title: 'Ticket - ' + x.c, text: 'Ticket de ' + x.c });
-        btn.innerText = textoViejo;
+        btn.innerText = viejo;
         return;
       } catch(e) {
-        if (e && e.name === 'AbortError') { btn.innerText = textoViejo; return; }
+        if (e && e.name === 'AbortError') { btn.innerText = viejo; return; }
       }
     }
-    let url = URL.createObjectURL(blob);
-    let a = document.createElement('a');
-    a.href = url; a.download = nombre;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+    descargarImagenTicket(x, blob);
     alert('Imagen descargada ✅ Ahora la puedes mandar por WhatsApp desde tu galería');
   } catch(e) {
-    alert('No se pudo compartir la imagen, intenta de nuevo: ' + (e.message || e));
+    alert('No se pudo compartir la imagen: ' + (e.message || e));
   }
-  btn.innerText = textoViejo;
+  btn.innerText = viejo;
+}
+async function compartirWhatsAppNumero() {
+  if (ticketIdx < 0 || !pedidos[ticketIdx]) { alert('Primero abre un ticket'); return; }
+  let x = pedidos[ticketIdx];
+  let tel = (x.telefono || '').trim();
+  if (!tel) {
+    tel = prompt('Este pedido no tiene teléfono. Escribe el número a donde mandar el ticket (10 dígitos):', '');
+    if (!tel) return;
+    x.telefono = tel;
+    guardar();
+  }
+  let numero = limpiarTelefono(tel);
+  if (numero.length < 12) {
+    alert('El número no se ve completo. Debe ser 10 dígitos, ej: 55 1234 5678');
+    return;
+  }
+  let btn = document.getElementById('btn-compartir-ticket');
+  try {
+    let cv = dibujarTicketImagen(x);
+    let blob = await new Promise(function(res) { cv.toBlob(res, 'image/png'); });
+    let file = new File([blob], 'ticket-' + x.c.replace(/\s+/g, '-') + '.png', { type: 'image/png' });
+    if (navigator.share) {
+      try {
+        await navigator.share({ files: [file], title: 'Ticket - ' + x.c, text: textoTicketCorto(x) });
+        return;
+      } catch(e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+  } catch(e) {}
+  let cv2 = dibujarTicketImagen(x);
+  let blob2 = await new Promise(function(res) { cv2.toBlob(res, 'image/png'); });
+  descargarImagenTicket(x, blob2);
+  let texto = encodeURIComponent(textoTicketCorto(x) + '\n\nTe acabo de descargar la imagen del ticket, te la mando aquí mismo 👆');
+  window.open('https://wa.me/' + numero + '?text=' + texto, '_blank');
+  alert('Imagen descargada ✅ Ya te abrí el WhatsApp a ' + tel + '. En WhatsApp pica el clip 📎 y manda la imagen que se descargó.');
 }
 function pasarACopiar() {
   cerrarTicket();
@@ -677,6 +740,7 @@ window.toggleCarpeta = toggleCarpeta;
 window.verTicket = verTicket;
 window.cerrarTicket = cerrarTicket;
 window.compartirTicketImagen = compartirTicketImagen;
+window.compartirWhatsAppNumero = compartirWhatsAppNumero;
 window.pasarACopiar = pasarACopiar;
 window.cerrarModal = cerrarModal;
 window.confirmarCopiar = confirmarCopiar;
