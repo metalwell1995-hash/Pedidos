@@ -68,20 +68,17 @@ button { border: none; border-radius: 10px; padding: 12px; font-size: 15px; font
 .nota-mini { background: #fff3cd; padding: 4px 8px; border-radius: 20px; font-size: 12px; }
 .grabando { background: #c00 !important; color: #fff !important; animation: parpadeo 1s infinite; }
 @keyframes parpadeo { 50% { opacity: .6; } }
-/* ===== MUESTRARIO TIPO GALERIA DE TELEFONO ===== */
+/* ===== SOLO MUESTRARIO CAMBIADO A GALERIA DE TELEFONO ===== */
 .tabs-muestrario { display: flex; gap: 8px; margin-bottom: 12px; }
 .tabs-muestrario button { flex: 1; padding: 12px; border-radius: 12px; font-size: 15px; }
 .galeria-muestras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .muestra-card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.08); padding: 0; position: relative; cursor: pointer; }
 .muestra-card .muestra-foto-principal { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: #eee; }
-.muestra-card .muestra-fotos-mini { display: flex; gap: 2px; }
-.muestra-card .muestra-fotos-mini img { width: 50%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: #eee; }
 .muestra-etiqueta { padding: 8px 8px 6px; }
 .muestra-etiqueta b { display: block; font-size: 14px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .muestra-etiqueta span { font-size: 11px; color: #888; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .muestra-num { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; padding: 3px 7px; border-radius: 20px; }
 .muestra-card .btn-eliminar-muestra { background: #fff; color: #c00; border: 1px solid #ffd6d6; width: calc(100% - 16px); margin: 0 8px 8px; padding: 8px; font-size: 13px; }
-/* Caja para subir 2 fotos en un solo espacio */
 .subir-fotos-box { border: 2px dashed #bbb; border-radius: 16px; padding: 22px 12px; text-align: center; background: #fafafa; cursor: pointer; position: relative; overflow: hidden; }
 .subir-fotos-box b { font-size: 16px; display: block; }
 .subir-fotos-box span { font-size: 12px; color: #777; }
@@ -113,7 +110,7 @@ button { border: none; border-radius: 10px; padding: 12px; font-size: 15px; font
 <p id="txt-usuario" style="font-weight:bold;margin:0 0 4px;"></p>
 <p id="txt-permiso" class="small" style="margin:0 0 10px;"></p>
 
-<!-- MENU -->
+<!-- MENU - IGUAL QUE ANTES, NO SE TOCO -->
 <div id="menu">
 <div class="card">
 <h2>¿Qué quieres hacer?</h2>
@@ -132,7 +129,7 @@ button { border: none; border-radius: 10px; padding: 12px; font-size: 15px; font
 </div>
 </div>
 
-<!-- NUEVO PEDIDO -->
+<!-- NUEVO PEDIDO - IGUAL QUE ANTES -->
 <div id="sec-pedidos" style="display:none;">
 <div class="card">
 <button class="btn2" onclick="ir('menu')">⬅ Menú</button>
@@ -165,7 +162,7 @@ button { border: none; border-radius: 10px; padding: 12px; font-size: 15px; font
 </div>
 </div>
 
-<!-- GUARDADOS -->
+<!-- GUARDADOS - IGUAL, SOLO SE ACLARA QUE COMPLETADOS QUEDAN SIEMPRE -->
 <div id="sec-guardados" style="display:none;">
 <div class="card">
 <button class="btn2" onclick="ir('menu')">⬅ Menú</button>
@@ -183,7 +180,7 @@ button { border: none; border-radius: 10px; padding: 12px; font-size: 15px; font
 </div>
 </div>
 
-<!-- REPORTE -->
+<!-- REPORTE - IGUAL, SOLO SE ACLARA QUE SOLO VAN INCOMPLETOS -->
 <div id="sec-reporte" style="display:none;">
 <div class="card">
 <button class="btn2" onclick="ir('menu')">⬅ Menú</button>
@@ -194,7 +191,7 @@ button { border: none; border-radius: 10px; padding: 12px; font-size: 15px; font
 </div>
 </div>
 
-<!-- TOTAL -->
+<!-- TOTAL - IGUAL -->
 <div id="sec-total" style="display:none;">
 <div class="card">
 <button class="btn2" onclick="ir('menu')">⬅ Menú</button>
@@ -204,7 +201,7 @@ button { border: none; border-radius: 10px; padding: 12px; font-size: 15px; font
 </div>
 </div>
 
-<!-- FALTA -->
+<!-- FALTA - IGUAL -->
 <div id="sec-falta" style="display:none;">
 <div class="card">
 <button class="btn2" onclick="ir('menu')">⬅ Menú</button>
@@ -214,7 +211,7 @@ button { border: none; border-radius: 10px; padding: 12px; font-size: 15px; font
 </div>
 </div>
 
-<!-- MUESTRARIO - GALERIA -->
+<!-- MUESTRARIO - AQUI SI CAMBIO A GALERIA -->
 <div id="sec-muestrario" style="display:none;">
 <div class="card">
 <button class="btn2" onclick="ir('menu')">⬅ Menú</button>
@@ -224,13 +221,13 @@ button { border: none; border-radius: 10px; padding: 12px; font-size: 15px; font
 <button id="btn-tab-crear" onclick="cambiarTabMuestrario('crear')">➕ Crear Muestra</button>
 </div>
 
-<!-- TAB VER - GALERIA TIPO TELEFONO -->
+<!-- TAB VER - AHORA GALERIA TIPO TELEFONO -->
 <div id="tab-ver-muestras">
 <p class="small" style="margin:0 0 10px;">Toca una foto para verla grande.</p>
 <div id="lista-muestras" class="galeria-muestras"></div>
 </div>
 
-<!-- TAB CREAR -->
+<!-- TAB CREAR - AHORA NOMBRE + DESCRIPCION + 1 SOLO ESPACIO PARA 2 FOTOS -->
 <div id="tab-crear-muestra" style="display:none;">
 <label>Nombre de la muestra *</label>
 <input id="muestra-nombre" placeholder="Ej: Chaleco Amarillo Gabardina">
@@ -254,7 +251,7 @@ button { border: none; border-radius: 10px; padding: 12px; font-size: 15px; font
 </div>
 </main>
 
-<!-- MODAL TICKET -->
+<!-- MODAL TICKET - IGUAL -->
 <div id="modal-ticket" class="modal">
 <div class="modal-box">
 <div id="ticket-contenido"></div>
@@ -266,7 +263,7 @@ button { border: none; border-radius: 10px; padding: 12px; font-size: 15px; font
 </div>
 </div>
 
-<!-- MODAL COPIAR -->
+<!-- MODAL COPIAR - IGUAL -->
 <div id="modal-copiar" class="modal">
 <div class="modal-box">
 <h2>📋 Copiar pedido</h2>
@@ -278,7 +275,199 @@ button { border: none; border-radius: 10px; padding: 12px; font-size: 15px; font
 </div>
 </div>
 
-<!-- MODAL VER MUESTRA GRANDE -->
+<!-- MODAL VER MUESTRA GRANDE - NUEVO SOLO PARA LA GALERIA -->
+<div id="modal-muestra" class="modal">
+<div class="modal-box">
+<h2 id="modal-muestra-nombre" style="margin:0 0 10px;"></h2>
+<div id="modal-muestra-fotos"></div>
+<p id="modal-muestra-desc" style="font-size:14px;"></p>
+<p id="modal-muestra-fecha" class="small"></p>
+<button class="btn2" onclick="cerrarMuestraGrande()">Cerrar</button>
+</div>
+</div>
+<main>
+<!-- LOGIN -->
+<div id="login" class="card">
+<h2>👋 Hola, ¿quién eres?</h2>
+<label>Escribe tu clave</label>
+<input id="clave" type="password" placeholder="Tu clave">
+<button id="btn-ver" class="btn2">👁 Ver</button>
+<button id="btn-entrar" class="btn">Entrar</button>
+<p id="error-login" class="small" style="display:none;color:#c00;">❌ Clave incorrecta, intenta de nuevo</p>
+<button id="btn-borrar-sesion" class="btn2">Borrar sesión guardada</button>
+<p class="small" style="margin-top:10px;">Claves: Norbert / Gaby / Normis - Si entraste antes, ya entras directo.</p>
+</div>
+
+<div id="app" style="display:none;">
+<p id="txt-usuario" style="font-weight:bold;margin:0 0 4px;"></p>
+<p id="txt-permiso" class="small" style="margin:0 0 10px;"></p>
+
+<!-- MENU - IGUAL QUE ANTES, NO SE TOCO -->
+<div id="menu">
+<div class="card">
+<h2>¿Qué quieres hacer?</h2>
+<button class="btn" onclick="ir('pedidos')">➕ Nuevo Pedido</button>
+<button class="btn2" onclick="ir('guardados')">📂 Pedidos Guardados</button>
+<button class="btn2" onclick="ir('reporte')">📋 Reporte de Entrega</button>
+<button class="btn2" onclick="ir('total')">💰 Total</button>
+<button class="btn2" onclick="ir('falta')">⚠️ Falta Cobrar</button>
+<button class="btn2" onclick="ir('muestrario')">🖼️ Muestrario</button>
+<button class="btn2" onclick="salir()">🚪 Salir / Cambiar usuario</button>
+</div>
+<div class="card">
+<h3>Resumen rápido</h3>
+<p class="small">Pedidos: <b id="r-total">0</b> • Total: <b id="r-total-dinero">$0</b></p>
+<p class="small">Falta cobrar: <b id="r-resta">$0</b> • Pagados: <b id="r-pagado">0</b> • Listos: <b id="r-listo">0</b></p>
+</div>
+</div>
+
+<!-- NUEVO PEDIDO - IGUAL QUE ANTES -->
+<div id="sec-pedidos" style="display:none;">
+<div class="card">
+<button class="btn2" onclick="ir('menu')">⬅ Menú</button>
+<h2>➕ Nuevo Pedido</h2>
+<label>Nombre del cliente</label>
+<input id="nombre" placeholder="Ej: Juan Pérez">
+<label>Teléfono (10 dígitos, para WhatsApp)</label>
+<input id="telefono" type="tel" placeholder="Ej: 55 1234 5678">
+<label>¿Cuántos chalecos?</label>
+<div id="cantidades" class="opt-row"></div>
+<div id="chalecos-container"></div>
+<div class="card" style="background:#f9f9f9;margin:10px 0;">
+<p style="margin:0;"><b>Total: <span id="txt-total">$0</span></b></p>
+<p style="margin:4px 0 0;" class="small" id="txt-detalle-precio">-</p>
+</div>
+<label>Abono (si pagó algo ahorita)</label>
+<input id="abono" type="number" placeholder="$ 0" oninput="calc()">
+<p style="margin:6px 0 0;">Abono: <b id="txt-abono">$0</b> • Resta: <b id="txt-resta" style="color:#c00;">$0</b></p>
+<div style="margin-top:14px;border-top:1px dashed #ddd;padding-top:10px;">
+<label>🎤 Nota de voz (opcional)</label>
+<p class="small">Graba color, tela, detalles para que no se te olvide.</p>
+<button id="btn-grabar" class="btn2" onclick="toggleGrabacion()">● Grabar</button>
+<span id="txt-tiempo-voz" style="font-size:13px;color:#c00;font-weight:bold;"></span>
+<div id="audio-preview" style="margin-top:8px;"></div>
+<button id="btn-borrar-voz" class="btn2" style="display:none;" onclick="borrarNotaVoz()">🗑 Borrar nota de voz</button>
+<p id="aviso-permiso-voz" class="small" style="display:none;color:#c00;"></p>
+</div>
+<button class="btn-verde" onclick="agregar()">✅ Guardar Pedido</button>
+<button class="btn2" onclick="ir('menu')">Cancelar</button>
+</div>
+</div>
+
+<!-- GUARDADOS - IGUAL, SOLO SE ACLARA QUE COMPLETADOS QUEDAN SIEMPRE -->
+<div id="sec-guardados" style="display:none;">
+<div class="card">
+<button class="btn2" onclick="ir('menu')">⬅ Menú</button>
+<h2>📂 Pedidos Guardados</h2>
+<div id="aviso-guardados"></div>
+<div id="lista" style="margin-top:10px;"></div>
+</div>
+<div class="card">
+<h3>✅ Pedidos Completados (<span id="num-completados">0</span>)</h3>
+<p class="small">Aquí quedan guardados SIEMPRE todos los pedidos que ya están Pagados + Listos.</p>
+<div class="carpeta" onclick="toggleCarpeta()">
+<b>📁 Pedidos Completados</b> <span id="txt-carpeta" style="float:right;">▶ Toca para ver</span>
+</div>
+<div id="lista-archivados" style="display:none;"></div>
+</div>
+</div>
+
+<!-- REPORTE - IGUAL, SOLO SE ACLARA QUE SOLO VAN INCOMPLETOS -->
+<div id="sec-reporte" style="display:none;">
+<div class="card">
+<button class="btn2" onclick="ir('menu')">⬅ Menú</button>
+<h2>📋 Reporte de Entrega</h2>
+<div id="aviso-reporte"></div>
+<p class="small">Solo se ven los pedidos INCOMPLETOS. Cuando ya está Pagado + Listo, se pasa solo a Pedidos Completados.</p>
+<div id="lista-reporte" style="margin-top:10px;"></div>
+</div>
+</div>
+
+<!-- TOTAL - IGUAL -->
+<div id="sec-total" style="display:none;">
+<div class="card">
+<button class="btn2" onclick="ir('menu')">⬅ Menú</button>
+<h2>💰 Total</h2>
+<h3 id="total-total">Total general: $0</h3>
+<div id="lista-total"></div>
+</div>
+</div>
+
+<!-- FALTA - IGUAL -->
+<div id="sec-falta" style="display:none;">
+<div class="card">
+<button class="btn2" onclick="ir('menu')">⬅ Menú</button>
+<h2>⚠️ Falta Cobrar</h2>
+<h3 id="total-falta">Falta cobrar total: $0</h3>
+<div id="lista-falta"></div>
+</div>
+</div>
+
+<!-- MUESTRARIO - AQUI SI CAMBIO A GALERIA -->
+<div id="sec-muestrario" style="display:none;">
+<div class="card">
+<button class="btn2" onclick="ir('menu')">⬅ Menú</button>
+<h2>🖼️ Muestrario</h2>
+<div class="tabs-muestrario">
+<button id="btn-tab-muestras" onclick="cambiarTabMuestrario('ver')">🖼️ Muestras</button>
+<button id="btn-tab-crear" onclick="cambiarTabMuestrario('crear')">➕ Crear Muestra</button>
+</div>
+
+<!-- TAB VER - AHORA GALERIA TIPO TELEFONO -->
+<div id="tab-ver-muestras">
+<p class="small" style="margin:0 0 10px;">Toca una foto para verla grande.</p>
+<div id="lista-muestras" class="galeria-muestras"></div>
+</div>
+
+<!-- TAB CREAR - AHORA NOMBRE + DESCRIPCION + 1 SOLO ESPACIO PARA 2 FOTOS -->
+<div id="tab-crear-muestra" style="display:none;">
+<label>Nombre de la muestra *</label>
+<input id="muestra-nombre" placeholder="Ej: Chaleco Amarillo Gabardina">
+<label>Descripción</label>
+<textarea id="muestra-desc" placeholder="Ej: Gabardina amarilla con bolsa interna, talla M..."></textarea>
+<label>📸 Fotos - 2 fotos</label>
+<div class="subir-fotos-box" onclick="document.getElementById('muestra-fotos').click()">
+<b>📸 Pica aquí para elegir las 2 fotos</b>
+<span>Se abre tu galería y seleccionas las 2 fotos juntas</span>
+<input id="muestra-fotos" type="file" accept="image/*" multiple onchange="previsualizarFotosMuestra()">
+</div>
+<div id="preview-fotos-muestra" class="preview-fotos"></div>
+<p id="txt-fotos-muestra" class="small" style="margin:6px 0 0;">Sin fotos todavía. Puedes elegir 1 o 2.</p>
+<button class="btn-verde" onclick="agregarMuestra()">✅ Guardar Muestra</button>
+<button class="btn2" onclick="cambiarTabMuestrario('ver')">Cancelar</button>
+</div>
+
+</div>
+</div>
+
+</div>
+</main>
+
+<!-- MODAL TICKET - IGUAL -->
+<div id="modal-ticket" class="modal">
+<div class="modal-box">
+<div id="ticket-contenido"></div>
+<p id="txt-numero-whatsapp" class="small" style="margin-top:10px;"></p>
+<button id="btn-compartir-ticket" class="btn-azul" onclick="compartirTicketImagen()">📤 Compartir imagen del ticket</button>
+<button class="btn-wsp" onclick="compartirWhatsAppNumero()">💬 Mandar por WhatsApp</button>
+<button class="btn" onclick="pasarACopiar()">📋 Copiar este pedido para otro cliente</button>
+<button class="btn2" onclick="cerrarTicket()">Cerrar</button>
+</div>
+</div>
+
+<!-- MODAL COPIAR - IGUAL -->
+<div id="modal-copiar" class="modal">
+<div class="modal-box">
+<h2>📋 Copiar pedido</h2>
+<p id="modal-texto"></p>
+<label>Nuevo nombre del cliente</label>
+<input id="input-nuevo-nombre" placeholder="Nombre del nuevo cliente">
+<button class="btn-verde" onclick="confirmarCopiar()">✅ Crear copia</button>
+<button class="btn2" onclick="cerrarModal()">Cancelar</button>
+</div>
+</div>
+
+<!-- MODAL VER MUESTRA GRANDE - NUEVO SOLO PARA LA GALERIA -->
 <div id="modal-muestra" class="modal">
 <div class="modal-box">
 <h2 id="modal-muestra-nombre" style="margin:0 0 10px;"></h2>
@@ -385,7 +574,7 @@ pedidos = pedidos.map(function(p) {
 });
 let muestras = [];
 try { muestras = JSON.parse(localStorage.getItem('muestras_gaby') || '[]'); } catch(e) { muestras = []; }
-// Compatibilidad: muestras viejas con foto1/foto2 -> convertir a fotos[]
+// Compatibilidad con muestras viejas
 muestras = muestras.map(function(m) {
   if (!m.fotos) {
     let f = [];
@@ -790,7 +979,7 @@ function cambiarTabMuestrario(tab) {
   if (b1) { b1.style.background = tab === 'ver' ? '#111' : '#eee'; b1.style.color = tab === 'ver' ? '#fff' : '#333'; }
   if (b2) { b2.style.background = tab === 'crear' ? '#111' : '#eee'; b2.style.color = tab === 'crear' ? '#fff' : '#333'; }
 }
-// ===== MUESTRARIO NUEVO: 1 solo espacio, 2 fotos, nombre + descripcion =====
+// ===== SOLO MUESTRARIO CAMBIADO: 1 espacio, 2 fotos, nombre + descripcion, galeria =====
 async function previsualizarFotosMuestra() {
   let input = document.getElementById('muestra-fotos');
   let files = Array.from(input.files || []).slice(0, 2);
@@ -798,17 +987,13 @@ async function previsualizarFotosMuestra() {
   let prev = document.getElementById('preview-fotos-muestra');
   let txt = document.getElementById('txt-fotos-muestra');
   if (!files.length) { prev.innerHTML = ''; txt.innerText = 'Sin fotos todavía. Puedes elegir 1 o 2.'; return; }
-  for (let f of files) {
-    let url = await leerArchivoComoDataURL(f);
-    fotosMuestraTemp.push(url);
-  }
+  for (let f of files) fotosMuestraTemp.push(await leerArchivoComoDataURL(f));
   prev.innerHTML = fotosMuestraTemp.map(function(u) { return '<img src="' + u + '">'; }).join('');
   txt.innerText = '✅ ' + fotosMuestraTemp.length + ' foto(s) lista(s). Si quieres cambiarlas, vuelve a picar el cuadro.';
 }
 async function agregarMuestra() {
   let nombre = document.getElementById('muestra-nombre').value.trim();
   let desc = document.getElementById('muestra-desc').value.trim();
-  // Si no se previsualizó, leer directo del input
   let fotos = fotosMuestraTemp.slice();
   if (!fotos.length) {
     let input = document.getElementById('muestra-fotos');
@@ -889,7 +1074,7 @@ function mostrar() {
   if (!archivados.length) ha = '<p style="color:#888;">Aún no hay completados.</p>';
   document.getElementById('lista-archivados').innerHTML = ha;
   document.getElementById('lista-archivados').style.display = carpetaAbierta ? 'block' : 'none';
-  // REPORTE: SOLO INCOMPLETOS - si ya está Pagado + Listo se va a Completados
+  // SOLO CAMBIO DE COMPLETADOS: Reporte solo incompletos
   let hr = '';
   let puedeRep = pr();
   let pendientesReporte = pedidos.map(function(p, idx) { return { p: p, idx: idx }; }).filter(function(o) { return !(o.p.pagado && o.p.listo); });
