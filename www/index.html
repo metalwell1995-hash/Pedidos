@@ -75,6 +75,11 @@
   .ticket .linea { border-top: 1px dashed #999; margin: 8px 0; }
   .ticket .fila { display: flex; justify-content: space-between; gap: 8px; }
   .ticket .chaleco { font-size: 13px; color: #333; }
+  .muestra-card { background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .muestra-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .muestra-fotos img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; background: #eee; }
+  .muestra-fotos .sin-foto { height: 150px; border-radius: 10px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; color: #999; font-size: 13px; }
+  textarea { width: 100%; padding: 12px; margin: 4px 0 8px; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; font-family: system-ui; min-height: 70px; }
 </style>
 </head>
 <body>
@@ -114,6 +119,7 @@
       <button class="btn-menu" onclick="ir('pedidos')">📝 Hacer un pedido<small>Crear un pedido nuevo</small></button>
       <button class="btn-menu" onclick="ir('guardados')" style="background: #0a4ab5;">📦 Pedidos Guardados<small>Ver lo que falta por pagar</small></button>
       <button class="btn-menu" onclick="ir('reporte')" style="background: #ff8c00;">🚚 Reporte de entrega<small>Marcar Listo</small></button>
+      <button class="btn-menu" onclick="ir('muestrario')" style="background: #7b2fbf;">📸 Muestrario<small>Guardar y ver muestras</small></button>
       <p id="txt-permiso" style="text-align: center; color: #888; font-size: 13px;"></p>
     </div>
 
@@ -125,8 +131,6 @@
         <input id="nombre" placeholder="Nombre del cliente">
         <label>Teléfono (Opcional)</label>
         <input id="telefono" type="tel" placeholder="Opcional - Ej: 55 1234 5678">
-        <label>Departamento</label>
-        <div class="opt-row" id="deptos"></div>
         <label>Cantidad - Chalecos (Toca otra vez para quitar)</label>
         <div class="opt-row cant" id="cantidades"></div>
         <div id="chalecos-container"></div>
@@ -152,8 +156,7 @@
         <button onclick="agregar()">+ Agregar Pedido</button>
       </div>
     </div>
-
-    <div id="sec-guardados" style="display: none;">
+        <div id="sec-guardados" style="display: none;">
       <button class="btn-back" onclick="ir('menu')">← Volver</button>
       <div class="card">
         <h3 style="margin: 0;">📦 Pedidos Guardados</h3>
@@ -195,6 +198,23 @@
         <div class="total" id="total-falta"></div>
       </div>
     </div>
+
+    <div id="sec-muestrario" style="display: none;">
+      <button class="btn-back" onclick="ir('menu')">← Volver</button>
+      <div class="card">
+        <h3 style="margin: 0;">📸 Muestrario</h3>
+        <p class="small">Agrega 2 fotos y una descripción. Se guarda aquí mismo.</p>
+        <label>Foto 1</label>
+        <input id="muestra-foto1" type="file" accept="image/*">
+        <label>Foto 2</label>
+        <input id="muestra-foto2" type="file" accept="image/*">
+        <label>Descripción</label>
+        <textarea id="muestra-desc" placeholder="Ej: Chaleco Aeromexico con gorro, tela gabardina..."></textarea>
+        <button onclick="agregarMuestra()">+ Guardar Muestra</button>
+      </div>
+      <div id="lista-muestras"></div>
+    </div>
+
   </div>
 </div>
 
@@ -219,7 +239,6 @@
     <button onclick="cerrarModal()" style="background: #eee; color: #333; margin-top: 8px;">Cancelar</button>
   </div>
 </div>
-
 <script type="module">
   import { VoiceRecorder } from 'https://cdn.jsdelivr.net/npm/capacitor-voice-recorder@6.0.0/dist/esm/index.js';
   window.VoiceRecorderPlugin = VoiceRecorder;
@@ -230,7 +249,10 @@ let M = { "norbert": "Norbert", "gaby": "Gaby", "normis": "Normis" };
 let U = '';
 try { U = localStorage.getItem('usuario_gaby') || ''; } catch(e) {}
 if (U && !M[U.toLowerCase()]) { U = ''; try { localStorage.removeItem('usuario_gaby'); } catch(e) {} }
-let P = { "XCH": 220, "CH": 240, "M": 260, "G": 280, "XL": 300, "XL1": 320, "XL2": 340 };
+let P = { "CH": 450, "M": 450, "G": 450, "1XL": 500, "2XL": 500, "3XL": 500 };
+let PRECIO_EXTRA = 50;
+let DEPTOS = ['Aeromexico', 'Cargo', 'Connect', 'Marina', 'Remolque', 'Servicio'];
+let EXTRAS_LISTA = ['Gorro', 'Nombre', 'Bolsa interna'];
 function pa() { return U !== 'Normis'; }
 function pr() { return U !== 'Gaby'; }
 function verClave() {
@@ -298,12 +320,12 @@ pedidos = pedidos.map(function(p) {
     let a = p.tallas ? p.tallas : (p.talla ? [p.talla] : []);
     let c = p.cant || a.length || 1;
     let ch = [];
-    for (let i = 0; i < c; i++) ch.push({ talla: a[i] || '', telas: p.tela ? [p.tela] : [], colores: p.color ? [p.color] : [] });
+    for (let i = 0; i < c; i++) ch.push({ talla: a[i] || '', telas: p.tela ? [p.tela] : [], colores: p.color ? [p.color] : [], depto: p.depto || '', extras: [] });
     p.chalecos = ch;
   } else {
     p.chalecos = p.chalecos.map(function(ch) {
-      if (Array.isArray(ch.tallas)) return { talla: ch.tallas[0] || '', telas: ch.telas || [], colores: ch.colores || [] };
-      return { talla: ch.talla || '', telas: ch.telas || [], colores: ch.colores || [] };
+      if (Array.isArray(ch.tallas)) return { talla: ch.tallas[0] || '', telas: ch.telas || [], colores: ch.colores || [], depto: ch.depto || '', extras: ch.extras || [] };
+      return { talla: ch.talla || '', telas: ch.telas || [], colores: ch.colores || [], depto: ch.depto || '', extras: ch.extras || [] };
     });
   }
   p.pagado = (p.resta === 0 && p.total > 0);
@@ -312,7 +334,9 @@ pedidos = pedidos.map(function(p) {
   if (!p.notaVoz) p.notaVoz = '';
   return p;
 });
-let cantSel = 0, deptoSel = '', chalecosSel = [], abierto = -1, carpetaAbierta = false, copiarIdx = -1, ticketIdx = -1, notaVozActual = '', grabando = false, timerVoz = null, segVoz = 0;
+let muestras = [];
+try { muestras = JSON.parse(localStorage.getItem('muestras_gaby') || '[]'); } catch(e) { muestras = []; }
+let cantSel = 0, chalecosSel = [], abierto = -1, carpetaAbierta = false, copiarIdx = -1, ticketIdx = -1, notaVozActual = '', grabando = false, timerVoz = null, segVoz = 0;
 function mostrarErrorVoz(m) {
   let e = document.getElementById('aviso-permiso-voz');
   e.style.display = 'block';
@@ -358,10 +382,6 @@ async function toggleGrabacion() {
 }
 function borrarNotaVoz() { notaVozActual = ''; actualizarVistaVoz(); }
 function renderOpts() {
-  let d = ['Aeromexico', 'Cargo', 'Connect', 'Marina', 'Remolque', 'Servicio'];
-  document.getElementById('deptos').innerHTML = d.map(function(t) {
-    return '<div class="opt ' + (deptoSel === t ? 'sel' : '') + '" onclick="deptoSel=\'' + t + '\';renderOpts()">' + t + '</div>';
-  }).join('');
   document.getElementById('cantidades').innerHTML = [1, 2, 3, 4, 5].map(function(n) {
     return '<div class="opt ' + (cantSel === n ? 'sel' : '') + '" onclick="elegirCant(' + n + ')">' + n + '</div>';
   }).join('');
@@ -372,18 +392,20 @@ function elegirCant(n) {
   else {
     cantSel = n;
     let nu = [];
-    for (let i = 0; i < n; i++) nu.push(chalecosSel[i] || { talla: '', telas: [], colores: [] });
+    for (let i = 0; i < n; i++) nu.push(chalecosSel[i] || { talla: '', telas: [], colores: [], depto: '', extras: [] });
     chalecosSel = nu;
   }
   renderOpts(); calc();
 }
 function elegirTallaUnica(i, v) { chalecosSel[i].talla = v; renderChalecos(); calc(); }
+function elegirDepto(i, v) { chalecosSel[i].depto = v; renderChalecos(); calc(); }
 function toggleMulti(i, tipo, v) {
   let a = chalecosSel[i][tipo];
   let j = a.indexOf(v);
   if (j >= 0) a.splice(j, 1);
   else {
-    if (a.length >= 2) { alert('Solo puedes elegir hasta 2'); return; }
+    if (tipo !== 'extras' && a.length >= 2) { alert('Solo puedes elegir hasta 2'); return; }
+    if (tipo === 'extras' && a.length >= 3) { alert('Ya elegiste los 3 extras'); return; }
     a.push(v);
   }
   renderChalecos(); calc();
@@ -391,13 +413,16 @@ function toggleMulti(i, tipo, v) {
 function renderChalecos() {
   let c = document.getElementById('chalecos-container');
   if (!cantSel) { c.innerHTML = '<p style="color:#888;font-size:13px;">Primero elige la cantidad</p>'; return; }
-  let tallas = ['XCH', 'CH', 'M', 'G', 'XL', 'XL1', 'XL2'];
+  let tallas = ['CH', 'M', 'G', '1XL', '2XL', '3XL'];
   let telas = ['Gabardina', 'Lisa', 'Puntitos', 'Red'];
   let colores = ['Amarillo', 'A. Marino', 'A. Rey', 'Gris', 'Naranja', 'Negra'];
   let h = '';
   for (let i = 0; i < cantSel; i++) {
-    let ch = chalecosSel[i] || { talla: '', telas: [], colores: [] };
+    let ch = chalecosSel[i] || { talla: '', telas: [], colores: [], depto: '', extras: [] };
     h += '<div class="chaleco-grupo"><h4 style="margin:0 0 6px;">🦺 Chaleco ' + (i + 1) + '</h4>';
+    h += '<label style="margin:0;">Departamento - solo 1</label><div class="opt-row">' + DEPTOS.map(function(t) {
+      return '<div class="opt ' + (ch.depto === t ? 'sel' : '') + '" onclick="elegirDepto(' + i + ',\'' + t + '\')">' + t + '</div>';
+    }).join('') + '</div>';
     h += '<label style="margin:0;">Talla - solo 1</label><div class="opt-row talla">' + tallas.map(function(t) {
       return '<div class="opt ' + (ch.talla === t ? 'sel' : '') + '" onclick="elegirTallaUnica(' + i + ',\'' + t + '\')">' + t + '<small>$' + P[t] + '</small></div>';
     }).join('') + '</div>';
@@ -406,6 +431,9 @@ function renderChalecos() {
     }).join('') + '</div>';
     h += '<label style="margin:0;">Color - hasta 2</label><div class="opt-row color">' + colores.map(function(t) {
       return '<div class="opt ' + (ch.colores.includes(t) ? 'sel' : '') + '" onclick="toggleMulti(' + i + ',\'colores\',\'' + t + '\')">' + t + '</div>';
+    }).join('') + '</div>';
+    h += '<label style="margin:0;">Extras - $50 c/u</label><div class="opt-row">' + EXTRAS_LISTA.map(function(t) {
+      return '<div class="opt ' + ((ch.extras || []).includes(t) ? 'sel' : '') + '" onclick="toggleMulti(' + i + ',\'extras\',\'' + t + '\')">' + t + '<small> $50</small></div>';
     }).join('') + '</div></div>';
   }
   c.innerHTML = h;
@@ -415,7 +443,14 @@ function calc() {
   let ab = parseFloat(document.getElementById('abono').value || 0);
   let total = 0, det = [];
   chalecosSel.forEach(function(ch, idx) {
-    if (ch.talla) { total += P[ch.talla]; det.push('Chaleco ' + (idx + 1) + ' ' + ch.talla + ' $' + P[ch.talla]); }
+    let sub = 0;
+    if (ch.talla) { sub += P[ch.talla]; }
+    let nEx = (ch.extras || []).length;
+    sub += nEx * PRECIO_EXTRA;
+    if (sub > 0) {
+      total += sub;
+      det.push('Chaleco ' + (idx + 1) + ' ' + (ch.talla || '') + ' $' + sub + (nEx ? ' (incl. ' + nEx + ' extra)' : ''));
+    }
   });
   let resta = total - ab;
   if (resta < 0) resta = 0;
@@ -429,8 +464,11 @@ function guardar() {
   try { localStorage.setItem('pedidos_gaby', JSON.stringify(pedidos)); } catch(e) {}
   mostrar();
 }
+function guardarMuestras() {
+  try { localStorage.setItem('muestras_gaby', JSON.stringify(muestras)); } catch(e) { alert('La foto está muy pesada, elige una más chica'); }
+}
 function ir(v) {
-  ['menu', 'pedidos', 'guardados', 'reporte', 'total', 'falta'].forEach(function(s) {
+  ['menu', 'pedidos', 'guardados', 'reporte', 'total', 'falta', 'muestrario'].forEach(function(s) {
     document.getElementById(s === 'menu' ? 'menu' : 'sec-' + s).style.display = (v === s ? 'block' : 'none');
   });
   mostrar();
@@ -440,25 +478,29 @@ function agregar() {
   let c = document.getElementById('nombre').value.trim();
   let tel = document.getElementById('telefono').value.trim();
   let ab = parseFloat(document.getElementById('abono').value || 0);
-  if (!c || !deptoSel || !cantSel) { alert('Falta: Nombre, Departamento y Cantidad'); return; }
+  if (!c || !cantSel) { alert('Falta: Nombre y Cantidad'); return; }
   for (let i = 0; i < chalecosSel.length; i++) {
+    if (!chalecosSel[i].depto) { alert('En Chaleco ' + (i + 1) + ' elige 1 Departamento'); return; }
     if (!chalecosSel[i].talla) { alert('En Chaleco ' + (i + 1) + ' elige 1 talla'); return; }
   }
   let r = calc();
   let ahora = new Date();
+  let deptosUnicos = [];
+  chalecosSel.forEach(function(ch) { if (deptosUnicos.indexOf(ch.depto) < 0) deptosUnicos.push(ch.depto); });
   pedidos.unshift({
-    c: c, telefono: tel, depto: deptoSel, cant: cantSel,
+    c: c, telefono: tel, depto: deptosUnicos.join(', '), cant: cantSel,
     chalecos: JSON.parse(JSON.stringify(chalecosSel)),
     talla: chalecosSel.map(function(ch) { return ch.talla; }).join(', '),
     tela: chalecosSel.map(function(ch) { return ch.telas.join('+'); }).join(', '),
     color: chalecosSel.map(function(ch) { return ch.colores.join('+'); }).join(', '),
+    extras: chalecosSel.map(function(ch) { return (ch.extras || []).join('+'); }).join(', '),
     ab: ab, total: r.total, resta: r.resta, pagado: (r.resta === 0 && r.total > 0), listo: false,
     fecha: ahora.toLocaleString(), fechaNum: ahora.getTime(), por: U || 'Sin nombre', notaVoz: notaVozActual || ''
   });
   document.getElementById('nombre').value = '';
   document.getElementById('telefono').value = '';
   document.getElementById('abono').value = '';
-  cantSel = 0; chalecosSel = []; deptoSel = ''; notaVozActual = '';
+  cantSel = 0; chalecosSel = []; notaVozActual = '';
   actualizarVistaVoz(); renderOpts(); calc(); guardar();
   ir('guardados');
   setTimeout(function() { verTicket(0); }, 150);
@@ -496,10 +538,9 @@ function textoTicketCorto(x) {
   let l = [];
   l.push('TICKET - GABY Y NORMIS');
   l.push('Cliente: ' + x.c);
-  l.push('Depto: ' + x.depto);
   if (x.chalecos) {
     x.chalecos.forEach(function(c, idx) {
-      l.push('Chaleco ' + (idx + 1) + ': ' + (c.talla || '-') + ' - ' + (c.telas ? c.telas.join(' + ') : '-') + ' - ' + (c.colores ? c.colores.join(' + ') : '-'));
+      l.push('Chaleco ' + (idx + 1) + ' [' + (c.depto || '-') + ']: ' + (c.talla || '-') + ' - ' + (c.telas ? c.telas.join(' + ') : '-') + ' - ' + (c.colores ? c.colores.join(' + ') : '-') + ((c.extras && c.extras.length) ? ' - Extras: ' + c.extras.join(' + ') : ''));
     });
   }
   l.push('Total: $' + x.total + ' | Abono: $' + x.ab + ' | Resta: $' + x.resta);
@@ -513,7 +554,7 @@ function verTicket(i) {
   let ch = '';
   if (x.chalecos) {
     ch = x.chalecos.map(function(c, idx) {
-      return '<div class="chaleco">Chaleco ' + (idx + 1) + ': ' + (c.talla || '-') + ' - ' + (c.telas ? c.telas.join(' + ') : '-') + ' - ' + (c.colores ? c.colores.join(' + ') : '-') + '</div>';
+      return '<div class="chaleco">Chaleco ' + (idx + 1) + ' [' + (c.depto || '-') + ']: ' + (c.talla || '-') + ' - ' + (c.telas ? c.telas.join(' + ') : '-') + ' - ' + (c.colores ? c.colores.join(' + ') : '-') + ((c.extras && c.extras.length) ? ' - Extras: ' + c.extras.join(' + ') + ' ($' + (c.extras.length * PRECIO_EXTRA) + ')' : '') + '</div>';
     }).join('');
   }
   document.getElementById('ticket-contenido').innerHTML =
@@ -558,7 +599,9 @@ function dibujarTicketImagen(x) {
   if (x.chalecos) {
     x.chalecos.forEach(function(ch, idx) {
       ctx.font = '400 15px sans-serif'; ctx.fillStyle = '#222222';
-      ctx.fillText('Chaleco ' + (idx + 1) + ': ' + (ch.talla || '-') + ' - ' + (ch.telas ? ch.telas.join(' + ') : '-') + ' - ' + (ch.colores ? ch.colores.join(' + ') : '-'), 20, y);
+      let txt = 'Chaleco ' + (idx + 1) + ' [' + (ch.depto || '-') + ']: ' + (ch.talla || '-') + ' - ' + (ch.telas ? ch.telas.join(' + ') : '-') + ' - ' + (ch.colores ? ch.colores.join(' + ') : '-');
+      if (ch.extras && ch.extras.length) txt += ' - Extras: ' + ch.extras.join(' + ');
+      ctx.fillText(txt, 20, y);
       y += 28;
     });
   }
@@ -623,7 +666,6 @@ async function compartirWhatsAppNumero() {
     alert('El número no se ve completo. Debe ser 10 dígitos, ej: 55 1234 5678');
     return;
   }
-  let btn = document.getElementById('btn-compartir-ticket');
   try {
     let cv = dibujarTicketImagen(x);
     let blob = await new Promise(function(res) { cv.toBlob(res, 'image/png'); });
@@ -666,6 +708,43 @@ function confirmarCopiar() {
   alert('Pedido copiado ✅ para ' + nn);
   ir('guardados');
 }
+function leerArchivoComoDataURL(file) {
+  return new Promise(function(res, rej) {
+    if (!file) { res(''); return; }
+    let r = new FileReader();
+    r.onload = function() { res(r.result); };
+    r.onerror = function() { rej(); };
+    r.readAsDataURL(file);
+  });
+}
+async function agregarMuestra() {
+  let f1 = document.getElementById('muestra-foto1').files[0];
+  let f2 = document.getElementById('muestra-foto2').files[0];
+  let desc = document.getElementById('muestra-desc').value.trim();
+  if (!f1 && !f2 && !desc) { alert('Agrega al menos 1 foto o una descripción'); return; }
+  let img1 = await leerArchivoComoDataURL(f1);
+  let img2 = await leerArchivoComoDataURL(f2);
+  muestras.unshift({ foto1: img1, foto2: img2, desc: desc, fecha: new Date().toLocaleString(), por: U || '' });
+  guardarMuestras();
+  document.getElementById('muestra-foto1').value = '';
+  document.getElementById('muestra-foto2').value = '';
+  document.getElementById('muestra-desc').value = '';
+  mostrar();
+  alert('Muestra guardada ✅');
+}
+function eliminarMuestra(i) {
+  if (confirm('¿Eliminar esta muestra?')) { muestras.splice(i, 1); guardarMuestras(); mostrar(); }
+}
+function mostrarMuestras() {
+  let el = document.getElementById('lista-muestras');
+  if (!el) return;
+  if (!muestras.length) { el.innerHTML = '<p style="color:#888;text-align:center;">Aún no hay muestras. Agrega la primera arriba.</p>'; return; }
+  el.innerHTML = muestras.map(function(m, i) {
+    let f1 = m.foto1 ? '<img src="' + m.foto1 + '">' : '<div class="sin-foto">Sin foto 1</div>';
+    let f2 = m.foto2 ? '<img src="' + m.foto2 + '">' : '<div class="sin-foto">Sin foto 2</div>';
+    return '<div class="muestra-card"><div class="muestra-fotos">' + f1 + f2 + '</div><p style="margin:0;">' + (m.desc || 'Sin descripción') + '</p><p class="small" style="margin:6px 0 0;">' + (m.fecha || '') + (m.por ? ' • Por: ' + m.por : '') + '</p><button class="del" onclick="eliminarMuestra(' + i + ')">🗑 Eliminar</button></div>';
+  }).join('');
+}
 function htmlPedidoDetalle(x, i) {
   let pct = x.total > 0 ? Math.min(100, Math.round((x.ab / x.total) * 100)) : 0;
   let abonoHTML = '';
@@ -676,7 +755,7 @@ function htmlPedidoDetalle(x, i) {
   }
   let ct = '';
   if (x.chalecos) ct = x.chalecos.map(function(ch, idx) {
-    return 'Chaleco ' + (idx + 1) + ': Talla ' + (ch.talla || '-') + ' | Tela ' + (ch.telas ? ch.telas.join(' + ') : '-') + ' | Color ' + (ch.colores ? ch.colores.join(' + ') : '-');
+    return 'Chaleco ' + (idx + 1) + ' [' + (ch.depto || '-') + ']: Talla ' + (ch.talla || '-') + ' | Tela ' + (ch.telas ? ch.telas.join(' + ') : '-') + ' | Color ' + (ch.colores ? ch.colores.join(' + ') : '-') + ((ch.extras && ch.extras.length) ? ' | Extras ' + ch.extras.join(' + ') + ' ($' + (ch.extras.length * PRECIO_EXTRA) + ')' : '');
   }).join('<br>');
   let isOpen = abierto === i;
   let nota = x.notaVoz ? '<div style="margin:8px 0;"><span class="nota-mini">🎤 Tiene nota de voz</span><audio controls src="' + x.notaVoz + '"></audio></div>' : '';
@@ -729,6 +808,7 @@ function mostrar() {
   document.getElementById('r-resta').innerText = '$' + faltaTotal;
   document.getElementById('r-pagado').innerText = pedidos.filter(function(x) { return x.pagado; }).length;
   document.getElementById('r-listo').innerText = pedidos.filter(function(x) { return x.listo; }).length;
+  mostrarMuestras();
 }
 window.ir = ir;
 window.agregar = agregar;
@@ -750,9 +830,12 @@ window.toggleGrabacion = toggleGrabacion;
 window.borrarNotaVoz = borrarNotaVoz;
 window.elegirCant = elegirCant;
 window.elegirTallaUnica = elegirTallaUnica;
+window.elegirDepto = elegirDepto;
 window.toggleMulti = toggleMulti;
 window.renderOpts = renderOpts;
 window.calc = calc;
+window.agregarMuestra = agregarMuestra;
+window.eliminarMuestra = eliminarMuestra;
 </script>
 </body>
 </html>
