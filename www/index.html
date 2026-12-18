@@ -203,16 +203,28 @@
       <button class="btn-back" onclick="ir('menu')">← Volver</button>
       <div class="card">
         <h3 style="margin: 0;">📸 Muestrario</h3>
-        <p class="small">Agrega 2 fotos y una descripción. Se guarda aquí mismo.</p>
-        <label>Foto 1</label>
-        <input id="muestra-foto1" type="file" accept="image/*">
-        <label>Foto 2</label>
-        <input id="muestra-foto2" type="file" accept="image/*">
-        <label>Descripción</label>
-        <textarea id="muestra-desc" placeholder="Ej: Chaleco Aeromexico con gorro, tela gabardina..."></textarea>
-        <button onclick="agregarMuestra()">+ Guardar Muestra</button>
+        <div style="display: flex; gap: 6px; margin-top: 12px;">
+          <button id="btn-tab-muestras" onclick="cambiarTabMuestrario('ver')" style="background: #111;">Muestras</button>
+          <button id="btn-tab-crear" onclick="cambiarTabMuestrario('crear')" style="background: #eee; color: #333;">Crear Muestra</button>
+        </div>
       </div>
-      <div id="lista-muestras"></div>
+
+      <div id="tab-ver-muestras">
+        <div id="lista-muestras"></div>
+      </div>
+
+      <div id="tab-crear-muestra" style="display: none;">
+        <div class="card">
+          <h3 style="margin: 0;">➕ Crear Muestra</h3>
+          <label>Foto 1</label>
+          <input id="muestra-foto1" type="file" accept="image/*">
+          <label>Foto 2</label>
+          <input id="muestra-foto2" type="file" accept="image/*">
+          <label>Descripción</label>
+          <textarea id="muestra-desc" placeholder="Ej: Chaleco Aeromexico con gorro, tela gabardina..."></textarea>
+          <button onclick="agregarMuestra()">+ Guardar Muestra</button>
+        </div>
+      </div>
     </div>
 
   </div>
@@ -471,6 +483,7 @@ function ir(v) {
   ['menu', 'pedidos', 'guardados', 'reporte', 'total', 'falta', 'muestrario'].forEach(function(s) {
     document.getElementById(s === 'menu' ? 'menu' : 'sec-' + s).style.display = (v === s ? 'block' : 'none');
   });
+  if (v === 'muestrario') cambiarTabMuestrario('ver');
   mostrar();
   window.scrollTo(0, 0);
 }
@@ -717,6 +730,18 @@ function leerArchivoComoDataURL(file) {
     r.readAsDataURL(file);
   });
 }
+let tabMuestrario = 'ver';
+function cambiarTabMuestrario(tab) {
+  tabMuestrario = tab;
+  let v = document.getElementById('tab-ver-muestras');
+  let c = document.getElementById('tab-crear-muestra');
+  if (v) v.style.display = tab === 'ver' ? 'block' : 'none';
+  if (c) c.style.display = tab === 'crear' ? 'block' : 'none';
+  let b1 = document.getElementById('btn-tab-muestras');
+  let b2 = document.getElementById('btn-tab-crear');
+  if (b1) { b1.style.background = tab === 'ver' ? '#111' : '#eee'; b1.style.color = tab === 'ver' ? '#fff' : '#333'; }
+  if (b2) { b2.style.background = tab === 'crear' ? '#111' : '#eee'; b2.style.color = tab === 'crear' ? '#fff' : '#333'; }
+}
 async function agregarMuestra() {
   let f1 = document.getElementById('muestra-foto1').files[0];
   let f2 = document.getElementById('muestra-foto2').files[0];
@@ -730,6 +755,7 @@ async function agregarMuestra() {
   document.getElementById('muestra-foto2').value = '';
   document.getElementById('muestra-desc').value = '';
   mostrar();
+  cambiarTabMuestrario('ver');
   alert('Muestra guardada ✅');
 }
 function eliminarMuestra(i) {
@@ -738,7 +764,7 @@ function eliminarMuestra(i) {
 function mostrarMuestras() {
   let el = document.getElementById('lista-muestras');
   if (!el) return;
-  if (!muestras.length) { el.innerHTML = '<p style="color:#888;text-align:center;">Aún no hay muestras. Agrega la primera arriba.</p>'; return; }
+  if (!muestras.length) { el.innerHTML = '<p style="color:#888;text-align:center;">Aún no hay muestras. Ve a Crear Muestra y agrega la primera.</p>'; return; }
   el.innerHTML = muestras.map(function(m, i) {
     let f1 = m.foto1 ? '<img src="' + m.foto1 + '">' : '<div class="sin-foto">Sin foto 1</div>';
     let f2 = m.foto2 ? '<img src="' + m.foto2 + '">' : '<div class="sin-foto">Sin foto 2</div>';
@@ -836,6 +862,7 @@ window.renderOpts = renderOpts;
 window.calc = calc;
 window.agregarMuestra = agregarMuestra;
 window.eliminarMuestra = eliminarMuestra;
+window.cambiarTabMuestrario = cambiarTabMuestrario;
 </script>
 </body>
 </html>
