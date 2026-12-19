@@ -143,8 +143,6 @@
         <input id="nombre" placeholder="Nombre del cliente">
         <label>Teléfono (Opcional)</label>
         <input id="telefono" type="tel" placeholder="Opcional - Ej: 55 1234 5678">
-        <label>Departamento</label>
-        <div class="opt-row" id="deptos"></div>
         <label>Cantidad - Chalecos (Toca otra vez para quitar)</label>
         <div class="opt-row cant" id="cantidades"></div>
         <div id="chalecos-container"></div>
@@ -216,7 +214,7 @@
       </div>
     </div>
 
-    <!-- ===== SOLO AGREGADO: MUESTRARIO ===== -->
+    <!-- ===== MUESTRARIO ===== -->
     <div id="sec-muestrario" style="display: none;">
       <button class="btn-back" onclick="ir('menu')">← Volver</button>
       <div class="card">
@@ -273,7 +271,7 @@
   </div>
 </div>
 
-<!-- SOLO AGREGADO: MODAL VER MUESTRA GRANDE -->
+<!-- MODAL VER MUESTRA GRANDE -->
 <div class="modal-bg" id="modal-muestra">
   <div class="modal">
     <h3 id="modal-muestra-nombre" style="margin: 0 0 10px;"></h3>
@@ -294,6 +292,7 @@ let U = '';
 try { U = localStorage.getItem('usuario_gaby') || ''; } catch(e) {}
 if (U && !M[U.toLowerCase()]) { U = ''; try { localStorage.removeItem('usuario_gaby'); } catch(e) {} }
 let P = { "XCH": 220, "CH": 240, "M": 260, "G": 280, "XL": 300, "XL1": 320, "XL2": 340 };
+let DEPTOS = ['Aeromexico', 'Cargo', 'Connect', 'Marina', 'Remolque', 'Servicio'];
 function pa() { return U !== 'Normis'; }
 function pr() { return U !== 'Gaby'; }
 function verClave() {
@@ -361,12 +360,12 @@ pedidos = pedidos.map(function(p) {
     let a = p.tallas ? p.tallas : (p.talla ? [p.talla] : []);
     let c = p.cant || a.length || 1;
     let ch = [];
-    for (let i = 0; i < c; i++) ch.push({ talla: a[i] || '', telas: p.tela ? [p.tela] : [], colores: p.color ? [p.color] : [] });
+    for (let i = 0; i < c; i++) ch.push({ depto: p.depto || '', talla: a[i] || '', telas: p.tela ? [p.tela] : [], colores: p.color ? [p.color] : [] });
     p.chalecos = ch;
   } else {
     p.chalecos = p.chalecos.map(function(ch) {
-      if (Array.isArray(ch.tallas)) return { talla: ch.tallas[0] || '', telas: ch.telas || [], colores: ch.colores || [] };
-      return { talla: ch.talla || '', telas: ch.telas || [], colores: ch.colores || [] };
+      if (Array.isArray(ch.tallas)) return { depto: ch.depto || p.depto || '', talla: ch.tallas[0] || '', telas: ch.telas || [], colores: ch.colores || [] };
+      return { depto: ch.depto || p.depto || '', talla: ch.talla || '', telas: ch.telas || [], colores: ch.colores || [] };
     });
   }
   p.pagado = (p.resta === 0 && p.total > 0);
@@ -375,10 +374,9 @@ pedidos = pedidos.map(function(p) {
   if (!p.notaVoz) p.notaVoz = '';
   return p;
 });
-/* ===== SOLO AGREGADO: MUESTRAS ===== */
 let muestras = [];
 try { muestras = JSON.parse(localStorage.getItem('muestras_gaby') || '[]'); } catch(e) { muestras = []; }
-let cantSel = 0, deptoSel = '', chalecosSel = [], abierto = -1, carpetaAbierta = false, copiarIdx = -1, ticketIdx = -1, notaVozActual = '', grabando = false, timerVoz = null, segVoz = 0, fotosMuestraTemp = [];
+let cantSel = 0, chalecosSel = [], abierto = -1, carpetaAbierta = false, copiarIdx = -1, ticketIdx = -1, notaVozActual = '', grabando = false, timerVoz = null, segVoz = 0, fotosMuestraTemp = [];
 function mostrarErrorVoz(m) {
   let e = document.getElementById('aviso-permiso-voz');
   e.style.display = 'block';
@@ -424,10 +422,6 @@ async function toggleGrabacion() {
 }
 function borrarNotaVoz() { notaVozActual = ''; actualizarVistaVoz(); }
 function renderOpts() {
-  let d = ['Aeromexico', 'Cargo', 'Connect', 'Marina', 'Remolque', 'Servicio'];
-  document.getElementById('deptos').innerHTML = d.map(function(t) {
-    return '<div class="opt ' + (deptoSel === t ? 'sel' : '') + '" onclick="deptoSel=\'' + t + '\';renderOpts()">' + t + '</div>';
-  }).join('');
   document.getElementById('cantidades').innerHTML = [1, 2, 3, 4, 5].map(function(n) {
     return '<div class="opt ' + (cantSel === n ? 'sel' : '') + '" onclick="elegirCant(' + n + ')">' + n + '</div>';
   }).join('');
@@ -438,11 +432,12 @@ function elegirCant(n) {
   else {
     cantSel = n;
     let nu = [];
-    for (let i = 0; i < n; i++) nu.push(chalecosSel[i] || { talla: '', telas: [], colores: [] });
+    for (let i = 0; i < n; i++) nu.push(chalecosSel[i] || { depto: '', talla: '', telas: [], colores: [] });
     chalecosSel = nu;
   }
   renderOpts(); calc();
 }
+function elegirDepto(i, v) { chalecosSel[i].depto = v; renderChalecos(); calc(); }
 function elegirTallaUnica(i, v) { chalecosSel[i].talla = v; renderChalecos(); calc(); }
 function toggleMulti(i, tipo, v) {
   let a = chalecosSel[i][tipo];
@@ -462,8 +457,11 @@ function renderChalecos() {
   let colores = ['Amarillo', 'A. Marino', 'A. Rey', 'Gris', 'Naranja', 'Negra'];
   let h = '';
   for (let i = 0; i < cantSel; i++) {
-    let ch = chalecosSel[i] || { talla: '', telas: [], colores: [] };
+    let ch = chalecosSel[i] || { depto: '', talla: '', telas: [], colores: [] };
     h += '<div class="chaleco-grupo"><h4 style="margin:0 0 6px;">🦺 Chaleco ' + (i + 1) + '</h4>';
+    h += '<label style="margin:0;">Departamento - solo 1</label><div class="opt-row">' + DEPTOS.map(function(t) {
+      return '<div class="opt ' + (ch.depto === t ? 'sel' : '') + '" onclick="elegirDepto(' + i + ',\'' + t + '\')">' + t + '</div>';
+    }).join('') + '</div>';
     h += '<label style="margin:0;">Talla - solo 1</label><div class="opt-row talla">' + tallas.map(function(t) {
       return '<div class="opt ' + (ch.talla === t ? 'sel' : '') + '" onclick="elegirTallaUnica(' + i + ',\'' + t + '\')">' + t + '<small>$' + P[t] + '</small></div>';
     }).join('') + '</div>';
@@ -510,14 +508,17 @@ function agregar() {
   let c = document.getElementById('nombre').value.trim();
   let tel = document.getElementById('telefono').value.trim();
   let ab = parseFloat(document.getElementById('abono').value || 0);
-  if (!c || !deptoSel || !cantSel) { alert('Falta: Nombre, Departamento y Cantidad'); return; }
+  if (!c || !cantSel) { alert('Falta: Nombre y Cantidad'); return; }
   for (let i = 0; i < chalecosSel.length; i++) {
+    if (!chalecosSel[i].depto) { alert('En Chaleco ' + (i + 1) + ' elige 1 Departamento'); return; }
     if (!chalecosSel[i].talla) { alert('En Chaleco ' + (i + 1) + ' elige 1 talla'); return; }
   }
   let r = calc();
   let ahora = new Date();
+  let deptosUnicos = [];
+  chalecosSel.forEach(function(ch) { if (deptosUnicos.indexOf(ch.depto) < 0) deptosUnicos.push(ch.depto); });
   pedidos.unshift({
-    c: c, telefono: tel, depto: deptoSel, cant: cantSel,
+    c: c, telefono: tel, depto: deptosUnicos.join(', '), cant: cantSel,
     chalecos: JSON.parse(JSON.stringify(chalecosSel)),
     talla: chalecosSel.map(function(ch) { return ch.talla; }).join(', '),
     tela: chalecosSel.map(function(ch) { return ch.telas.join('+'); }).join(', '),
@@ -528,7 +529,7 @@ function agregar() {
   document.getElementById('nombre').value = '';
   document.getElementById('telefono').value = '';
   document.getElementById('abono').value = '';
-  cantSel = 0; chalecosSel = []; deptoSel = ''; notaVozActual = '';
+  cantSel = 0; chalecosSel = []; notaVozActual = '';
   actualizarVistaVoz(); renderOpts(); calc(); guardar();
   ir('guardados');
   setTimeout(function() { verTicket(0); }, 150);
@@ -569,7 +570,7 @@ function textoTicketCorto(x) {
   l.push('Depto: ' + x.depto);
   if (x.chalecos) {
     x.chalecos.forEach(function(c, idx) {
-      l.push('Chaleco ' + (idx + 1) + ': ' + (c.talla || '-') + ' - ' + (c.telas ? c.telas.join(' + ') : '-') + ' - ' + (c.colores ? c.colores.join(' + ') : '-'));
+      l.push('Chaleco ' + (idx + 1) + ' [' + (c.depto || '-') + ']: ' + (c.talla || '-') + ' - ' + (c.telas ? c.telas.join(' + ') : '-') + ' - ' + (c.colores ? c.colores.join(' + ') : '-'));
     });
   }
   l.push('Total: $' + x.total + ' | Abono: $' + x.ab + ' | Resta: $' + x.resta);
@@ -583,7 +584,7 @@ function verTicket(i) {
   let ch = '';
   if (x.chalecos) {
     ch = x.chalecos.map(function(c, idx) {
-      return '<div class="chaleco">Chaleco ' + (idx + 1) + ': ' + (c.talla || '-') + ' - ' + (c.telas ? c.telas.join(' + ') : '-') + ' - ' + (c.colores ? c.colores.join(' + ') : '-') + '</div>';
+      return '<div class="chaleco">Chaleco ' + (idx + 1) + ' [' + (c.depto || '-') + ']: ' + (c.talla || '-') + ' - ' + (c.telas ? c.telas.join(' + ') : '-') + ' - ' + (c.colores ? c.colores.join(' + ') : '-') + '</div>';
     }).join('');
   }
   document.getElementById('ticket-contenido').innerHTML =
@@ -628,7 +629,7 @@ function dibujarTicketImagen(x) {
   if (x.chalecos) {
     x.chalecos.forEach(function(ch, idx) {
       ctx.font = '400 15px sans-serif'; ctx.fillStyle = '#222222';
-      ctx.fillText('Chaleco ' + (idx + 1) + ': ' + (ch.talla || '-') + ' - ' + (ch.telas ? ch.telas.join(' + ') : '-') + ' - ' + (ch.colores ? ch.colores.join(' + ') : '-'), 20, y);
+      ctx.fillText('Chaleco ' + (idx + 1) + ' [' + (ch.depto || '-') + ']: ' + (ch.talla || '-') + ' - ' + (ch.telas ? ch.telas.join(' + ') : '-') + ' - ' + (ch.colores ? ch.colores.join(' + ') : '-'), 20, y);
       y += 28;
     });
   }
@@ -735,7 +736,6 @@ function confirmarCopiar() {
   alert('Pedido copiado ✅ para ' + nn);
   ir('guardados');
 }
-/* ===== SOLO AGREGADO: FUNCIONES MUESTRARIO ===== */
 function leerArchivoComoDataURL(file) {
   return new Promise(function(res, rej) {
     if (!file) { res(''); return; }
@@ -826,7 +826,7 @@ function htmlPedidoDetalle(x, i) {
   }
   let ct = '';
   if (x.chalecos) ct = x.chalecos.map(function(ch, idx) {
-    return 'Chaleco ' + (idx + 1) + ': Talla ' + (ch.talla || '-') + ' | Tela ' + (ch.telas ? ch.telas.join(' + ') : '-') + ' | Color ' + (ch.colores ? ch.colores.join(' + ') : '-');
+    return 'Chaleco ' + (idx + 1) + ' [' + (ch.depto || '-') + ']: Talla ' + (ch.talla || '-') + ' | Tela ' + (ch.telas ? ch.telas.join(' + ') : '-') + ' | Color ' + (ch.colores ? ch.colores.join(' + ') : '-');
   }).join('<br>');
   let isOpen = abierto === i;
   let nota = x.notaVoz ? '<div style="margin:8px 0;"><span class="nota-mini">🎤 Tiene nota de voz</span><audio controls src="' + x.notaVoz + '"></audio></div>' : '';
@@ -851,7 +851,6 @@ function mostrar() {
   if (!archivados.length) ha = '<p style="color:#888;">Aún no hay completados.</p>';
   document.getElementById('lista-archivados').innerHTML = ha;
   document.getElementById('lista-archivados').style.display = carpetaAbierta ? 'block' : 'none';
-  /* ===== SOLO CAMBIO: REPORTE SOLO INCOMPLETOS ===== */
   let hr = '';
   let puedeRep = pr();
   let pendientesReporte = pedidos.map(function(p, idx) { return { p: p, idx: idx }; }).filter(function(o) { return !(o.p.pagado && o.p.listo); });
@@ -903,6 +902,7 @@ window.mostrarApp = mostrarApp;
 window.toggleGrabacion = toggleGrabacion;
 window.borrarNotaVoz = borrarNotaVoz;
 window.elegirCant = elegirCant;
+window.elegirDepto = elegirDepto;
 window.elegirTallaUnica = elegirTallaUnica;
 window.toggleMulti = toggleMulti;
 window.renderOpts = renderOpts;
