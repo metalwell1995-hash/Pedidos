@@ -75,7 +75,6 @@
   .ticket .linea { border-top: 1px dashed #999; margin: 8px 0; }
   .ticket .fila { display: flex; justify-content: space-between; gap: 8px; }
   .ticket .chaleco { font-size: 13px; color: #333; }
-  /* ===== SOLO AGREGADO PARA MUESTRARIO - GALERIA TIPO TELEFONO ===== */
   .tabs-muestrario { display: flex; gap: 8px; margin-bottom: 12px; }
   .tabs-muestrario button { flex: 1; padding: 12px; border-radius: 12px; font-size: 15px; }
   .galeria-muestras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -96,7 +95,6 @@
 </style>
 </head>
 <body>
-
 <div id="login">
   <div style="font-size: 50px;">🐾</div>
   <h2>GABY Y NORMIS</h2>
@@ -112,7 +110,6 @@
     <button id="btn-borrar-sesion" type="button" style="background: none; color: #888; font-size: 13px;">¿No te deja entrar? Borrar sesión</button>
   </div>
 </div>
-
 <div id="app" style="display: none;">
   <header>🐾<br>GABY Y NORMIS</header>
   <div class="user-bar">
@@ -135,7 +132,7 @@
       <button class="btn-menu" onclick="ir('muestrario')" style="background: #7b2ff7;">🖼️ Muestrario<small>Ver muestras y crear nuevas</small></button>
       <p id="txt-permiso" style="text-align: center; color: #888; font-size: 13px;"></p>
     </div>
-        <div id="sec-pedidos" style="display: none;">
+    <div id="sec-pedidos" style="display: none;">
       <button class="btn-back" onclick="ir('menu')">← Volver</button>
       <div class="card">
         <h3 style="margin: 0;">Nuevo Pedido</h3>
@@ -168,7 +165,6 @@
         <button onclick="agregar()">+ Agregar Pedido</button>
       </div>
     </div>
-
     <div id="sec-guardados" style="display: none;">
       <button class="btn-back" onclick="ir('menu')">← Volver</button>
       <div class="card">
@@ -179,13 +175,12 @@
       <div class="card" style="text-align: center;">
         <div class="carpeta" onclick="toggleCarpeta()">
           <b>📁 Pedidos Completados (<span id="num-completados">0</span>)</b><br>
-          <span style="font-size: 13px;" id="txt-carpeta">▶ Toca para ver - Toca un nombre para ver ticket</span>
+          <span style="font-size: 13px;" id="txt-carpeta">▶ Toca para ver</span>
         </div>
         <p class="small">Aquí quedan guardados SIEMPRE todos los que ya están Pagados + Listos.</p>
         <div id="lista-archivados" style="display: none; text-align: left; margin-top: 10px;"></div>
       </div>
     </div>
-
     <div id="sec-reporte" style="display: none;">
       <button class="btn-back" onclick="ir('menu')">← Volver</button>
       <div class="card">
@@ -195,7 +190,6 @@
         <div id="lista-reporte"></div>
       </div>
     </div>
-
     <div id="sec-total" style="display: none;">
       <button class="btn-back" onclick="ir('menu')">← Volver</button>
       <div class="card">
@@ -204,7 +198,6 @@
         <div class="total" id="total-total"></div>
       </div>
     </div>
-
     <div id="sec-falta" style="display: none;">
       <button class="btn-back" onclick="ir('menu')">← Volver</button>
       <div class="card">
@@ -213,8 +206,6 @@
         <div class="total" id="total-falta"></div>
       </div>
     </div>
-
-    <!-- ===== MUESTRARIO ===== -->
     <div id="sec-muestrario" style="display: none;">
       <button class="btn-back" onclick="ir('menu')">← Volver</button>
       <div class="card">
@@ -245,10 +236,8 @@
         </div>
       </div>
     </div>
-
   </div>
 </div>
-
 <div id="modal-ticket" class="modal-bg">
   <div class="modal">
     <div id="ticket-contenido"></div>
@@ -259,7 +248,6 @@
     <button onclick="cerrarTicket()" style="background: #eee; color: #333; margin-top: 8px; padding: 11px; font-size: 14px;">Cerrar</button>
   </div>
 </div>
-
 <div class="modal-bg" id="modal-copiar">
   <div class="modal">
     <h3>📋 Copiar Pedido</h3>
@@ -270,8 +258,6 @@
     <button onclick="cerrarModal()" style="background: #eee; color: #333; margin-top: 8px;">Cancelar</button>
   </div>
 </div>
-
-<!-- MODAL VER MUESTRA GRANDE -->
 <div class="modal-bg" id="modal-muestra">
   <div class="modal">
     <h3 id="modal-muestra-nombre" style="margin: 0 0 10px;"></h3>
@@ -285,7 +271,6 @@
   import { VoiceRecorder } from 'https://cdn.jsdelivr.net/npm/capacitor-voice-recorder@6.0.0/dist/esm/index.js';
   window.VoiceRecorderPlugin = VoiceRecorder;
 </script>
-
 <script>
 let M = { "norbert": "Norbert", "gaby": "Gaby", "normis": "Normis" };
 let U = '';
@@ -537,6 +522,10 @@ function agregar() {
 function eliminar(i) {
   if (!pa() && U === 'Normis') { alert('🔒 Normis solo puede ver'); return; }
   if (confirm('¿Eliminar este pedido?')) { pedidos.splice(i, 1); guardar(); }
+}
+function eliminarCompletado(i) {
+  if (U !== 'Norbert') { alert('🔒 Solo Norbert puede borrar completados'); return; }
+  if (confirm('¿Eliminar este pedido completado?')) { pedidos.splice(i, 1); guardar(); }
 }
 function toggle(i, campo) {
   if (campo === 'listo' && !pr()) { alert('🔒 Gaby no puede marcar Listo'); mostrar(); return; }
@@ -843,10 +832,10 @@ function mostrar() {
   if (!activos.length) h = '<p style="color:#888;">No hay pedidos activos.</p>';
   document.getElementById('lista').innerHTML = h;
   document.getElementById('num-completados').innerText = archivados.length;
-  document.getElementById('txt-carpeta').innerText = carpetaAbierta ? '▼ Cerrar' : '▶ Toca para ver - Toca un nombre para ver ticket';
+  document.getElementById('txt-carpeta').innerText = carpetaAbierta ? '▼ Cerrar' : '▶ Toca para ver';
   let ha = '';
   archivados.forEach(function(o) {
-    ha += '<div class="completado-item" onclick="verTicket(' + o.idx + ')"><div><b>' + o.p.c + '</b><br><span class="small">' + o.p.depto + ' • Toca para ver ticket</span></div><div style="text-align:right;"><span style="font-size:12px;color:#888;">' + (o.p.fecha || '') + '</span><br><span style="font-size:14px;">🧾 Ver ticket ▶</span></div></div>';
+    ha += '<div class="completado-item" onclick="verTicket(' + o.idx + ')"><div><b>' + o.p.c + '</b><br><span class="small">' + o.p.depto + '</span></div><div style="text-align:right;"><span style="font-size:12px;color:#888;">' + (o.p.fecha || '') + '</span><br><span style="font-size:14px;">🧾 Ver ticket ▶</span>' + (U === 'Norbert' ? '<br><button class="del" onclick="eliminarCompletado(' + o.idx + ');event.stopPropagation()">🗑 Eliminar</button>' : '') + '</div></div>';
   });
   if (!archivados.length) ha = '<p style="color:#888;">Aún no hay completados.</p>';
   document.getElementById('lista-archivados').innerHTML = ha;
@@ -886,6 +875,7 @@ function mostrar() {
 window.ir = ir;
 window.agregar = agregar;
 window.eliminar = eliminar;
+window.eliminarCompletado = eliminarCompletado;
 window.toggle = toggle;
 window.sumarAbono = sumarAbono;
 window.toggleDetalle = toggleDetalle;
