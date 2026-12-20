@@ -1,908 +1,112 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gaby Y Normis</title>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaby y Normis - Chalecos Airport</title>
 <style>
-    * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui; background: #f5f5f5; }
-  header { background: #111; color: #fff; padding: 16px; text-align: center; font-size: 22px; font-weight: 900; }
-  .wrap { padding: 14px; max-width: 600px; margin: 0 auto; }
-  .card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-  label { font-size: 13px; font-weight: 700; display: block; margin-top: 8px; }
-  input { width: 100%; padding: 12px; margin: 4px 0 8px; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; }
-  button { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #111; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
-  .btn-menu { padding: 24px; font-size: 22px; margin-bottom: 14px; }
-  .btn-menu small { display: block; font-size: 14px; font-weight: 400; color: #ddd; }
-  .btn-back { background: #eee; color: #333; margin-bottom: 12px; }
-  .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; }
-  .badge-pagado { background: #d9f7d9; color: #0a6b0a; }
-  .badge-listo { background: #fff3cd; color: #856404; }
-  .badge-no { background: #eee; color: #888; }
-  .img-btn { background: #0a4ab5 !important; padding: 8px 14px !important; font-size: 14px !important; border-radius: 20px !important; width: auto !important; display: inline-block !important; margin: 6px 0 !important; }
-  .del { background: #f0f0f0 !important; color: #c00 !important; padding: 6px 12px !important; font-size: 13px !important; border-radius: 20px !important; width: auto !important; display: inline-block !important; margin: 6px 0 6px 8px !important; }
-  .total { font-size: 18px; font-weight: 800; text-align: right; }
-  .check-box { display: flex; align-items: center; gap: 8px; background: #f7f7f7; border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 700; justify-content: center; }
-  .check-box input { width: 22px; height: 22px; margin: 0; }
-  .check-box.disabled { opacity: .6; }
-  .check-box.on-listo { background: #fff3cd; }
-  .opt-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 8px; }
-  .opt-row.cant { grid-template-columns: repeat(5, 1fr); }
-  .opt-row.talla { grid-template-columns: repeat(4, 1fr); }
-  .opt-row.color { grid-template-columns: repeat(3, 1fr); }
-  .opt { padding: 9px 4px; border: 1px solid #ddd; border-radius: 8px; text-align: center; font-weight: 700; cursor: pointer; background: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; min-height: 38px; }
-  .opt.sel { background: #111; color: #fff; }
-  .opt small { font-weight: 400; font-size: 11px; margin-left: 3px; }
-  .calc { background: #f9f9f9; border-radius: 10px; padding: 10px; margin: 6px 0; }
-  .calc div { display: flex; justify-content: space-between; padding: 3px 0; }
-  .small { font-size: 13px; color: #666; }
-  .user-bar { background: #fff; padding: 10px 14px; display: flex; justify-content: space-between; font-weight: 700; border-bottom: 1px solid #eee; }
-  .user-bar button { width: auto; padding: 6px 12px; font-size: 13px; background: #eee; color: #333; border-radius: 20px; }
-  #login { max-width: 400px; margin: 60px auto; padding: 20px; text-align: center; }
-  .abono-box { background: #f9f9f9; border-radius: 10px; padding: 10px; margin-top: 8px; }
-  .btn-sumar { background: #0a6b0a; padding: 10px; font-size: 14px; }
-  .progress { background: #eee; border-radius: 20px; height: 10px; overflow: hidden; margin: 6px 0; }
-  .progress div { background: #0a6b0a; height: 100%; }
-  .aviso { font-size: 13px; color: #888; text-align: center; background: #fff3cd; padding: 8px; border-radius: 8px; margin-bottom: 10px; }
-  .pedido-mini { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-  .pedido-mini .resta { font-weight: 800; color: #c00; }
-  .pedido-mini .resta.ok { color: #0a6b0a; }
-  .detalle { display: none; background: #f9f9f9; border-radius: 10px; padding: 10px; margin-top: 8px; }
-  .detalle.show { display: block; }
-  .reporte-item { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .reporte-item .info { flex: 1; }
-  .chaleco-grupo { margin: 8px 0; padding: 10px; background: #fff; border: 1px solid #eee; border-radius: 12px; }
-  .carpeta { background: #eef6ff; border-radius: 12px; padding: 14px; margin-top: 12px; cursor: pointer; text-align: center; }
-  .resumen-simple { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
-  .resumen-simple h3 { margin: 0 0 10px; text-align: center; }
-  .resumen-fila { display: flex; justify-content: space-between; padding: 10px 8px; border-bottom: 1px solid #f0f0f0; }
-  .completado-item { background: #fff; border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid #eee; }
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: flex-start; justify-content: center; z-index: 9999; padding: 12px; overflow-y: auto; }
-  .modal { background: #fff; border-radius: 14px; padding: 12px; width: 100%; max-width: 340px; margin-top: 16px; }
-  .lista-simple-item { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-  .nota-voz-box { background: #f9f9f9; border: 1px dashed #ddd; border-radius: 10px; padding: 10px; margin: 8px 0; }
-  .nota-voz-btns { display: flex; gap: 6px; margin-top: 8px; }
-  .nota-voz-btns button { padding: 9px; font-size: 13px; border-radius: 20px; }
-  .btn-grabar { background: #c00 !important; }
-  .btn-grabar.grabando { background: #f00 !important; }
-  .btn-borrar { background: #eee !important; color: #c00 !important; }
-  audio { width: 100%; margin-top: 8px; height: 36px; }
-  .nota-mini { font-size: 12px; color: #666; background: #fff3cd; padding: 4px 8px; border-radius: 20px; display: inline-block; }
-  .ticket { background: #fff; border: 1px dashed #999; border-radius: 8px; padding: 12px; font-size: 14px; line-height: 1.45; }
-  .ticket h2 { text-align: center; margin: 0; font-size: 16px; }
-  .ticket .sub { text-align: center; color: #666; font-size: 12px; margin: 0 0 8px; }
-  .ticket .linea { border-top: 1px dashed #999; margin: 8px 0; }
-  .ticket .fila { display: flex; justify-content: space-between; gap: 8px; }
-  .ticket .chaleco { font-size: 13px; color: #333; }
-  .tabs-muestrario { display: flex; gap: 8px; margin-bottom: 12px; }
-  .tabs-muestrario button { flex: 1; padding: 12px; border-radius: 12px; font-size: 15px; }
-  .galeria-muestras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .muestra-card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.08); position: relative; cursor: pointer; }
-  .muestra-card .muestra-foto-principal { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: #eee; }
-  .muestra-etiqueta { padding: 8px 8px 6px; }
-  .muestra-etiqueta b { display: block; font-size: 14px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .muestra-etiqueta span { font-size: 11px; color: #888; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .muestra-num { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; padding: 3px 7px; border-radius: 20px; }
-  .muestra-card .btn-eliminar-muestra { background: #f0f0f0; color: #c00; width: calc(100% - 16px); margin: 0 8px 8px; padding: 8px; font-size: 13px; }
-  .subir-fotos-box { border: 2px dashed #bbb; border-radius: 16px; padding: 22px 12px; text-align: center; background: #fafafa; cursor: pointer; position: relative; overflow: hidden; }
-  .subir-fotos-box b { font-size: 16px; display: block; }
-  .subir-fotos-box span { font-size: 12px; color: #777; }
-  .subir-fotos-box input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-  .preview-fotos { display: flex; gap: 8px; margin-top: 10px; }
-  .preview-fotos img { width: 50%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; background: #eee; }
-  .muestra-grande-img { width: 100%; border-radius: 14px; display: block; margin-bottom: 8px; aspect-ratio: 1 / 1; object-fit: cover; background: #eee; }
-</style>
-</head>
-<body>
-<div id="login">
-  <div style="font-size: 50px;">🐾</div>
-  <h2>GABY Y NORMIS</h2>
-  <p style="color: #666; font-size: 14px;">Escribe tu clave de equipo</p>
-  <div class="card">
-    <label style="text-align: left;">Tu clave</label>
-    <div style="display: flex; gap: 6px;">
-      <input id="clave" type="password" placeholder="Ej: Gaby" style="flex: 1;">
-      <button id="btn-ver" type="button" style="width: auto; padding: 12px 14px; background: #eee; color: #333; font-size: 13px;">👁 Ver</button>
-    </div>
-    <button id="btn-entrar">Entrar</button>
-    <p id="error-login" style="color: #c00; display: none;">Clave incorrecta</p>
-    <button id="btn-borrar-sesion" type="button" style="background: none; color: #888; font-size: 13px;">¿No te deja entrar? Borrar sesión</button>
-  </div>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#f5f5f5}
+header{background:#111;color:#fff;padding:16px;text-align:center;font-size:22px;font-weight:900}
+.wrap{padding:14px;max-width:600px;margin:0 auto}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+label{font-size:13px;font-weight:700;color:#333;margin-top:8px;display:block}
+input,select,textarea{width:100%;padding:12px;margin:4px 0 8px;border:1px solid #ddd;border-radius:10px;font-size:15px;background:#fff}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#111;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.btn-menu{padding:22px;font-size:20px;margin-bottom:12px}.btn-menu small{display:block;font-size:14px;font-weight:400;color:#ddd;margin-top:4px}
+.btn-back{background:#eee;color:#333;margin-bottom:12px}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800;margin:2px}
+.badge-pagado{background:#d9f7d9;color:#0a6b0a}.badge-listo{background:#fff3cd;color:#856404}.badge-no{background:#eee;color:#888}
+.opt-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}.opt-row.cant{grid-template-columns:repeat(5,1fr)}.opt-row.talla{grid-template-columns:repeat(4,1fr)}
+.opt{padding:9px 4px;border:1px solid #ddd;border-radius:8px;text-align:center;font-weight:700;cursor:pointer;background:#fff;font-size:13px;min-height:38px;display:flex;align-items:center;justify-content:center}.opt.sel{background:#111;color:#fff}.opt small{font-weight:400;font-size:11px;margin-left:3px}
+.calc{background:#f9f9f9;border-radius:10px;padding:10px;margin:6px 0}.calc div{display:flex;justify-content:space-between;padding:3px 0}
+.small{font-size:13px;color:#666}.user-bar{background:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;border-bottom:1px solid #eee}.user-bar button{width:auto;padding:6px 12px;font-size:13px;background:#eee;color:#333;border-radius:20px}
+.pedido-mini{background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.07);cursor:pointer}
+.detalle{display:none;background:#f9f9f9;border-radius:10px;padding:10px;margin-top:8px}.detalle.show{display:block}
+.abono-box{background:#f9f9f9;border-radius:10px;padding:10px;margin-top:8px}.btn-sumar{background:#0a6b0a;padding:10px;font-size:14px}
+.progress{background:#eee;border-radius:20px;height:10px;overflow:hidden;margin:6px 0}.progress div{background:#0a6b0a;height:100%}
+.completado-item{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.muest-img{width:100%;border-radius:12px;max-height:280px;object-fit:cover}.muest-card{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.chaleco-grupo{margin:8px 0;padding:10px;background:#fff;border:1px solid #eee;border-radius:12px}.carpeta{background:#eef6ff;border-radius:12px;padding:14px;margin-top:12px;cursor:pointer;text-align:center}
+.resumen-simple{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}.resumen-fila{display:flex;justify-content:space-between;padding:10px 8px;border-bottom:1px solid #f0f0f0}.resumen-fila.click{cursor:pointer}
+.lista-simple-item{background:#fff;border-radius:10px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.img-btn{background:#0a4ab5!important;padding:8px 14px!important;font-size:14px!important;border-radius:20px!important;width:auto!important;display:inline-block!important;margin:6px 0!important}
+.del{background:#f0f0f0!important;color:#c00!important;padding:6px 12px!important;font-size:13px!important;border-radius:20px!important;width:auto!important;display:inline-block!important;margin:6px 0 6px 8px!important}
+.nota-voz-box{background:#f9f9f9;border:1px dashed #ddd;border-radius:10px;padding:10px;margin:8px 0}.nota-voz-btns{display:flex;gap:6px;margin-top:8px}.nota-voz-btns button{padding:9px;font-size:13px;border-radius:20px}.btn-grabar{background:#c00!important}.btn-borrar{background:#eee!important;color:#c00!important}
+audio{width:100%;margin-top:8px;height:36px}.nota-mini{font-size:12px;color:#666;background:#fff3cd;padding:4px 8px;border-radius:20px;display:inline-block;margin-top:4px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}.modal-bg.show{display:flex}.modal{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:400px}
+</style></head><body>
+<div id="login" style="max-width:400px;margin:60px auto;padding:20px;text-align:center"><div style="font-size:50px">🐾</div><h2>GABY Y NORMIS</h2><p style="color:#666;font-size:14px">Escribe tu clave de equipo</p><div class="card"><label style="text-align:left">Tu clave</label><input id="clave" type="password" placeholder="Ej: Gaby"><button onclick="entrar()">Entrar</button><p id="error-login" style="color:#c00;display:none">Clave incorrecta</p></div><p style="color:#999;font-size:12px">Claves: Gaby / Normis / Norbert</p></div>
+<div id="app" style="display:none"><header>🐾<br>GABY Y NORMIS<br><small style="font-size:13px;font-weight:400">Chalecos Airport - En vivo</small></header>
+<div class="user-bar"><span id="txt-usuario">Hola</span><button onclick="salir()">Salir</button></div><div class="wrap">
+<div id="menu">
+<div class="resumen-simple"><h3 style="text-align:center;margin:0 0 10px">📊 Resumen en vivo</h3>
+<div class="resumen-fila"><span>📦 Total pedidos</span><b id="r-total">0</b></div>
+<div class="resumen-fila click" onclick="ir('total')"><span>💰 Total general ▶ Toca para ver</span><b id="r-total-dinero">$0</b></div>
+<div class="resumen-fila click" onclick="ir('falta')"><span>🧾 Falta por cobrar ▶ Toca para ver</span><b id="r-resta" style="color:#c00">$0</b></div>
+<div class="resumen-fila"><span>✅ Pagados</span><b id="r-pagado" style="color:#0a6b0a">0</b></div>
+<div class="resumen-fila"><span>🦺 Listos</span><b id="r-listo" style="color:#856404">0</b></div>
+<div class="resumen-fila"><span>📁 Completados</span><b id="r-comp">0</b></div></div>
+<button class="btn-menu" onclick="ir('pedidos')">📝 Hacer un pedido<small>Crear un pedido nuevo</small></button>
+<button class="btn-menu" style="background:#0a4ab5" onclick="ir('guardados')">📦 Pedidos Guardados<small>Ver lo que falta por pagar / terminar</small></button>
+<button class="btn-menu" style="background:#ff8c00" onclick="ir('reporte')">🚚 Reporte de entrega<small>Marcar Listo - lo ve la otra persona</small></button>
+<button class="btn-menu" style="background:#7a2fd6" onclick="ir('muestrario')">🖼️ Muestrario<small>Fotos que suben tú y Gaby</small></button>
+<button class="btn-menu" style="background:#0a6b0a" onclick="ir('completados')">📁 Pedidos Completados<small>Listo + Pagado al 100%</small></button>
+<p id="txt-permiso" style="text-align:center;color:#888;font-size:13px"></p><p style="text-align:center;color:#0a6b0a;font-size:12px">● Conectado a Firebase - se ve en los 2 teléfonos</p>
 </div>
-<div id="app" style="display: none;">
-  <header>🐾<br>GABY Y NORMIS</header>
-  <div class="user-bar">
-    <span id="txt-usuario">Hola</span>
-    <button onclick="salir()">Salir</button>
-  </div>
-  <div class="wrap">
-    <div id="menu">
-      <div class="resumen-simple">
-        <h3>📊 Resumen</h3>
-        <div class="resumen-fila"><span>📦 Total pedidos</span><b id="r-total">0</b></div>
-        <div class="resumen-fila" style="cursor: pointer;" onclick="ir('total')"><span>💰 Total general ▶</span><b id="r-total-dinero">$0</b></div>
-        <div class="resumen-fila" style="cursor: pointer;" onclick="ir('falta')"><span>🧾 Falta por cobrar ▶</span><b id="r-resta" style="color: #c00;">$0</b></div>
-        <div class="resumen-fila"><span>✅ Pagados</span><b id="r-pagado">0</b></div>
-        <div class="resumen-fila"><span>🦺 Listos</span><b id="r-listo">0</b></div>
-      </div>
-      <button class="btn-menu" onclick="ir('pedidos')">📝 Hacer un pedido<small>Crear un pedido nuevo</small></button>
-      <button class="btn-menu" onclick="ir('guardados')" style="background: #0a4ab5;">📦 Pedidos Guardados<small>Ver lo que falta por pagar</small></button>
-      <button class="btn-menu" onclick="ir('reporte')" style="background: #ff8c00;">🚚 Reporte de entrega<small>Marcar Listo</small></button>
-      <button class="btn-menu" onclick="ir('muestrario')" style="background: #7b2ff7;">🖼️ Muestrario<small>Ver muestras y crear nuevas</small></button>
-      <p id="txt-permiso" style="text-align: center; color: #888; font-size: 13px;"></p>
-    </div>
-    <div id="sec-pedidos" style="display: none;">
-      <button class="btn-back" onclick="ir('menu')">← Volver</button>
-      <div class="card">
-        <h3 style="margin: 0;">Nuevo Pedido</h3>
-        <label>Nombre</label>
-        <input id="nombre" placeholder="Nombre del cliente">
-        <label>Teléfono (Opcional)</label>
-        <input id="telefono" type="tel" placeholder="Opcional - Ej: 55 1234 5678">
-        <label>Cantidad - Chalecos (Toca otra vez para quitar)</label>
-        <div class="opt-row cant" id="cantidades"></div>
-        <div id="chalecos-container"></div>
-        <div class="nota-voz-box">
-          <b style="font-size: 13px;">🎤 Nota de voz (Opcional)</b>
-          <span id="txt-tiempo-voz" style="color: #c00; font-weight: 800; font-size: 12px;"></span>
-          <p style="font-size: 12px; color: #888; margin: 4px 0;">Graba aquí mismo, sin salir de la app</p>
-          <div class="nota-voz-btns">
-            <button id="btn-grabar" class="btn-grabar" onclick="toggleGrabacion()">● Grabar</button>
-            <button id="btn-borrar-voz" class="btn-borrar" onclick="borrarNotaVoz()" style="display: none;">🗑 Borrar</button>
-          </div>
-          <div id="audio-preview"></div>
-          <p id="aviso-permiso-voz" style="font-size: 12px; color: #c00; display: none;"></p>
-        </div>
-        <label>Abono (Opcional)</label>
-        <input id="abono" type="number" placeholder="$ 0" oninput="calc()">
-        <div class="calc">
-          <div><span>Total:</span><b id="txt-total">$0</b></div>
-          <div><span>Abono:</span><span id="txt-abono">$0</span></div>
-          <div><span>Resta:</span><b id="txt-resta">$0</b></div>
-          <div><span>Detalle:</span><span id="txt-detalle-precio" style="text-align: right;">-</span></div>
-        </div>
-        <button onclick="agregar()">+ Agregar Pedido</button>
-      </div>
-    </div>
-    <div id="sec-guardados" style="display: none;">
-      <button class="btn-back" onclick="ir('menu')">← Volver</button>
-      <div class="card">
-        <h3 style="margin: 0;">📦 Pedidos Guardados</h3>
-        <p id="aviso-guardados"></p>
-        <div id="lista"></div>
-      </div>
-      <div class="card" style="text-align: center;">
-        <div class="carpeta" onclick="toggleCarpeta()">
-          <b>📁 Pedidos Completados (<span id="num-completados">0</span>)</b><br>
-          <span style="font-size: 13px;" id="txt-carpeta">▶ Toca para ver</span>
-        </div>
-        <p class="small">Aquí quedan guardados SIEMPRE todos los que ya están Pagados + Listos.</p>
-        <div id="lista-archivados" style="display: none; text-align: left; margin-top: 10px;"></div>
-      </div>
-    </div>
-    <div id="sec-reporte" style="display: none;">
-      <button class="btn-back" onclick="ir('menu')">← Volver</button>
-      <div class="card">
-        <h3 style="margin: 0;">🚚 Reporte de entrega</h3>
-        <p id="aviso-reporte"></p>
-        <p class="small">Solo se ven los INCOMPLETOS. Cuando ya está Pagado + Listo, se pasa solo a Pedidos Completados.</p>
-        <div id="lista-reporte"></div>
-      </div>
-    </div>
-    <div id="sec-total" style="display: none;">
-      <button class="btn-back" onclick="ir('menu')">← Volver</button>
-      <div class="card">
-        <h3 style="margin: 0;">💰 Total General</h3>
-        <div id="lista-total"></div>
-        <div class="total" id="total-total"></div>
-      </div>
-    </div>
-    <div id="sec-falta" style="display: none;">
-      <button class="btn-back" onclick="ir('menu')">← Volver</button>
-      <div class="card">
-        <h3 style="margin: 0;">🧾 Falta por Cobrar</h3>
-        <div id="lista-falta"></div>
-        <div class="total" id="total-falta"></div>
-      </div>
-    </div>
-    <div id="sec-muestrario" style="display: none;">
-      <button class="btn-back" onclick="ir('menu')">← Volver</button>
-      <div class="card">
-        <h3 style="margin: 0;">🖼️ Muestrario</h3>
-        <div class="tabs-muestrario">
-          <button id="btn-tab-muestras" onclick="cambiarTabMuestrario('ver')">🖼️ Muestras</button>
-          <button id="btn-tab-crear" onclick="cambiarTabMuestrario('crear')">➕ Crear Muestra</button>
-        </div>
-        <div id="tab-ver-muestras">
-          <p class="small" style="margin: 0 0 10px;">Toca una foto para verla grande.</p>
-          <div id="lista-muestras" class="galeria-muestras"></div>
-        </div>
-        <div id="tab-crear-muestra" style="display: none;">
-          <label>Nombre de la muestra *</label>
-          <input id="muestra-nombre" placeholder="Ej: Chaleco Amarillo Gabardina">
-          <label>Descripción</label>
-          <input id="muestra-desc" placeholder="Ej: Gabardina amarilla con bolsa interna, talla M...">
-          <label>📸 Fotos - 2 fotos</label>
-          <div class="subir-fotos-box" onclick="document.getElementById('muestra-fotos').click()">
-            <b>📸 Pica aquí para elegir las 2 fotos</b>
-            <span>Se abre tu galería y seleccionas las 2 fotos juntas</span>
-            <input id="muestra-fotos" type="file" accept="image/*" multiple onchange="previsualizarFotosMuestra()">
-          </div>
-          <div id="preview-fotos-muestra" class="preview-fotos"></div>
-          <p id="txt-fotos-muestra" class="small" style="margin: 6px 0 0;">Sin fotos todavía. Puedes elegir 1 o 2.</p>
-          <button onclick="agregarMuestra()" style="background: #0a6b0a; margin-top: 10px;">✅ Guardar Muestra</button>
-          <button onclick="cambiarTabMuestrario('ver')" style="background: #eee; color: #333; margin-top: 8px;">Cancelar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<div id="modal-ticket" class="modal-bg">
-  <div class="modal">
-    <div id="ticket-contenido"></div>
-    <button id="btn-compartir-ticket" onclick="compartirTicketImagen()" style="background: #0a4ab5; margin-top: 10px; padding: 11px; font-size: 14px;">📤 Compartir imagen del ticket</button>
-    <button onclick="compartirWhatsAppNumero()" style="background: #25D366; margin-top: 8px; padding: 11px; font-size: 14px;">💬 WhatsApp al número del pedido</button>
-    <p id="txt-numero-whatsapp" style="font-size: 12px; color: #666; text-align: center; margin: 6px 0 0;"></p>
-    <button onclick="pasarACopiar()" style="margin-top: 8px; padding: 11px; font-size: 14px;">📋 Copiar este pedido</button>
-    <button onclick="cerrarTicket()" style="background: #eee; color: #333; margin-top: 8px; padding: 11px; font-size: 14px;">Cerrar</button>
-  </div>
-</div>
-<div class="modal-bg" id="modal-copiar">
-  <div class="modal">
-    <h3>📋 Copiar Pedido</h3>
-    <p id="modal-texto" style="color: #666; font-size: 14px;"></p>
-    <label>Nombre para el nuevo pedido</label>
-    <input id="input-nuevo-nombre">
-    <button onclick="confirmarCopiar()">Crear copia</button>
-    <button onclick="cerrarModal()" style="background: #eee; color: #333; margin-top: 8px;">Cancelar</button>
-  </div>
-</div>
-<div class="modal-bg" id="modal-muestra">
-  <div class="modal">
-    <h3 id="modal-muestra-nombre" style="margin: 0 0 10px;"></h3>
-    <div id="modal-muestra-fotos"></div>
-    <p id="modal-muestra-desc" style="font-size: 14px;"></p>
-    <p id="modal-muestra-fecha" class="small"></p>
-    <button onclick="cerrarMuestraGrande()" style="background: #eee; color: #333;">Cerrar</button>
-  </div>
-</div>
+<div id="sec-pedidos" style="display:none"><button class="btn-back" onclick="ir('menu')">← Volver</button><div class="card"><h3 style="margin:0">Nuevo Pedido</h3>
+<label>Nombre</label><input id="nombre" placeholder="Nombre del cliente">
+<label>Teléfono (opcional)</label><input id="telefono" placeholder="Opcional">
+<label>Departamento</label><div class="opt-row" id="deptos"></div>
+<label>Cantidad - Chalecos</label><div class="opt-row cant" id="cantidades"></div>
+<div id="chalecos-container"></div>
+<div class="nota-voz-box"><div style="font-size:13px;font-weight:700">🎤 Nota de voz (Opcional)</div><p style="font-size:12px;color:#888;margin:4px 0">Toca Grabar, graba en la grabadora de tu celular y se guarda con el pedido</p><div class="nota-voz-btns"><button id="btn-grabar" class="btn-grabar" onclick="abrirGrabadorNativo()">● Grabar</button><button id="btn-borrar-voz" class="btn-borrar" onclick="borrarNotaVoz()" style="display:none">🗑 Borrar</button></div><input id="input-grabar-nativo" type="file" accept="audio/*" capture style="display:none" onchange="archivoVozElegido(this)"><div id="audio-preview"></div></div>
+<label>Abono (opcional)</label><input id="abono" type="number" placeholder="$ 0" oninput="calc()">
+<div class="calc"><div><span>Total:</span><b id="txt-total">$0</b></div><div><span>Abono:</span><span id="txt-abono">$0</span></div><div><span>Resta:</span><b id="txt-resta">$0</b></div><div><span>Detalle:</span><span id="txt-detalle-precio" style="text-align:right">-</span></div></div>
+<button onclick="agregar()">+ Guardar Pedido</button></div></div>
+<div id="sec-guardados" style="display:none"><button class="btn-back" onclick="ir('menu')">← Volver</button><div class="card"><h3 style="margin:0">📦 Pedidos Guardados</h3><p class="small">Los que AÚN NO están completados. Cuando estén Listo + Pagado se pasan solos a Completados.</p><div id="lista"></div></div></div>
+<div id="sec-reporte" style="display:none"><button class="btn-back" onclick="ir('menu')">← Volver</button><div class="card"><h3 style="margin:0">🚚 Reporte de entrega</h3><p class="small">Marca Listo cuando ya esté terminado. La otra persona lo ve al instante.</p><div id="lista-reporte"></div></div></div>
+<div id="sec-total" style="display:none"><button class="btn-back" onclick="ir('menu')">← Volver</button><div class="card"><h3 style="margin:0">💰 Total General</h3><p class="small">Todos los pedidos - Nombre, costo total y si falta pagar.</p><div id="lista-total"></div><div style="font-size:18px;font-weight:800;text-align:right" id="total-total"></div></div></div>
+<div id="sec-falta" style="display:none"><button class="btn-back" onclick="ir('menu')">← Volver</button><div class="card"><h3 style="margin:0">🧾 Falta por Cobrar</h3><p class="small">Ordenado por fecha - Solo los que deben.</p><div id="lista-falta"></div><div style="font-size:18px;font-weight:800;text-align:right" id="total-falta"></div></div></div>
+<div id="sec-completados" style="display:none"><button class="btn-back" onclick="ir('menu')">← Volver</button><div class="card"><h3 style="margin:0">📁 Pedidos Completados</h3><p class="small">Solo Listo + Resta $0. Toca uno para copiarlo como pedido nuevo.</p><div id="lista-completados"></div></div></div>
+<div id="sec-muestrario" style="display:none"><button class="btn-back" onclick="ir('menu')">← Volver</button><div class="card"><h3 style="margin:0">🖼️ Subir al Muestrario</h3><label>Nombre / Modelo</label><input id="m-nombre" placeholder="Ej: Chaleco Naranja Aeromexico"><label>Descripción (opcional)</label><textarea id="m-desc" placeholder="Talla, tela, color..."></textarea><label>Foto</label><input id="m-foto" type="file" accept="image/*"><p class="small">La foto se guarda en la base de datos, la ven los 2.</p><button onclick="subirMuestrario()" style="background:#7a2fd6">+ Subir al Muestrario</button></div><div id="lista-muest"></div></div>
+</div></div>
+<div class="modal-bg" id="modal-copiar"><div class="modal"><h3>📋 Copiar Pedido</h3><p id="modal-texto" style="color:#666;font-size:14px"></p><label>Nombre para el nuevo pedido</label><input id="input-nuevo-nombre" placeholder="Deja igual o escribe otro"><button onclick="confirmarCopiar()">Crear copia</button><button onclick="cerrarModal()" style="background:#eee;color:#333;margin-top:8px">Cancelar</button></div></div>
 <script type="module">
-  import { VoiceRecorder } from 'https://cdn.jsdelivr.net/npm/capacitor-voice-recorder@6.0.0/dist/esm/index.js';
-  window.VoiceRecorderPlugin = VoiceRecorder;
-</script>
-<script>
-let M = { "norbert": "Norbert", "gaby": "Gaby", "normis": "Normis" };
-let U = '';
-try { U = localStorage.getItem('usuario_gaby') || ''; } catch(e) {}
-if (U && !M[U.toLowerCase()]) { U = ''; try { localStorage.removeItem('usuario_gaby'); } catch(e) {} }
-let P = { "XCH": 220, "CH": 240, "M": 260, "G": 280, "XL": 300, "XL1": 320, "XL2": 340 };
-let DEPTOS = ['Aeromexico', 'Cargo', 'Connect', 'Marina', 'Remolque', 'Servicio'];
-function pa() { return U !== 'Normis'; }
-function pr() { return U !== 'Gaby'; }
-function verClave() {
-  let i = document.getElementById('clave');
-  let b = document.getElementById('btn-ver');
-  if (i.type === 'password') { i.type = 'text'; b.innerText = '🙈 Ocultar'; }
-  else { i.type = 'password'; b.innerText = '👁 Ver'; }
-}
-function borrarSesion() {
-  try { localStorage.removeItem('usuario_gaby'); } catch(e) {}
-  U = '';
-  document.getElementById('login').style.display = 'block';
-  document.getElementById('app').style.display = 'none';
-}
-function entrar() {
-  let raw = document.getElementById('clave').value.trim().toLowerCase();
-  if (M[raw]) {
-    U = M[raw];
-    try { localStorage.setItem('usuario_gaby', U); } catch(e) {}
-    document.getElementById('clave').value = '';
-    mostrarApp();
-  } else {
-    document.getElementById('error-login').style.display = 'block';
-  }
-}
-function salir() {
-  try { localStorage.removeItem('usuario_gaby'); } catch(e) {}
-  U = '';
-  document.getElementById('login').style.display = 'block';
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('clave').value = '';
-}
-function mostrarApp() {
-  if (!U) {
-    document.getElementById('login').style.display = 'block';
-    document.getElementById('app').style.display = 'none';
-    return;
-  }
-  document.getElementById('login').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
-  document.getElementById('txt-usuario').innerText = 'Hola, ' + U + ' 👋';
-  document.getElementById('txt-permiso').innerText =
-    U === 'Gaby' ? 'Eres Gaby: Sí puedes abonar, NO puedes marcar Listo.' :
-    U === 'Normis' ? 'Eres Normis: Sí puedes marcar Listo, NO puedes abonar.' :
-    'Eres Norbert: Puedes modificar todo';
-  document.getElementById('aviso-guardados').innerHTML = pa()
-    ? '<span class="small">Toca el nombre para ver detalle y abonar. Pagado se marca solo al 100%.</span>'
-    : '<div class="aviso">👀 Solo puedes ver. No puedes abonar.</div>';
-  document.getElementById('aviso-reporte').innerHTML = pr()
-    ? '<span class="small">Marca Listo cuando ya esté terminado.</span>'
-    : '<div class="aviso">👀 Solo puedes ver. No puedes marcar Listo.</div>';
-  mostrar();
-}
-document.addEventListener('DOMContentLoaded', function() {
-  document.getElementById('btn-entrar').addEventListener('click', entrar);
-  document.getElementById('btn-ver').addEventListener('click', verClave);
-  document.getElementById('btn-borrar-sesion').addEventListener('click', borrarSesion);
-  document.getElementById('clave').addEventListener('keypress', function(e) { if (e.key === 'Enter') entrar(); });
-  if (U) mostrarApp();
-});
-let pedidos = [];
-try { pedidos = JSON.parse(localStorage.getItem('pedidos_gaby') || localStorage.getItem('pedidos') || '[]'); } catch(e) { pedidos = []; }
-pedidos = pedidos.map(function(p) {
-  if (!p.chalecos) {
-    let a = p.tallas ? p.tallas : (p.talla ? [p.talla] : []);
-    let c = p.cant || a.length || 1;
-    let ch = [];
-    for (let i = 0; i < c; i++) ch.push({ depto: p.depto || '', talla: a[i] || '', telas: p.tela ? [p.tela] : [], colores: p.color ? [p.color] : [] });
-    p.chalecos = ch;
-  } else {
-    p.chalecos = p.chalecos.map(function(ch) {
-      if (Array.isArray(ch.tallas)) return { depto: ch.depto || p.depto || '', talla: ch.tallas[0] || '', telas: ch.telas || [], colores: ch.colores || [] };
-      return { depto: ch.depto || p.depto || '', talla: ch.talla || '', telas: ch.telas || [], colores: ch.colores || [] };
-    });
-  }
-  p.pagado = (p.resta === 0 && p.total > 0);
-  if (!p.fechaNum) p.fechaNum = new Date(p.fecha).getTime() || Date.now();
-  if (!p.telefono) p.telefono = '';
-  if (!p.notaVoz) p.notaVoz = '';
-  return p;
-});
-let muestras = [];
-try { muestras = JSON.parse(localStorage.getItem('muestras_gaby') || '[]'); } catch(e) { muestras = []; }
-let cantSel = 0, chalecosSel = [], abierto = -1, carpetaAbierta = false, copiarIdx = -1, ticketIdx = -1, notaVozActual = '', grabando = false, timerVoz = null, segVoz = 0, fotosMuestraTemp = [];
-function mostrarErrorVoz(m) {
-  let e = document.getElementById('aviso-permiso-voz');
-  e.style.display = 'block';
-  e.innerText = '⚠️ ' + m;
-}
-function actualizarVistaVoz() {
-  let b = document.getElementById('btn-grabar');
-  let bb = document.getElementById('btn-borrar-voz');
-  let pv = document.getElementById('audio-preview');
-  if (grabando) { b.innerText = '■ Parar (' + segVoz + 's)'; b.classList.add('grabando'); }
-  else { b.innerText = notaVozActual ? '↻ Grabar otra vez' : '● Grabar'; b.classList.remove('grabando'); }
-  if (notaVozActual) {
-    bb.style.display = 'block';
-    pv.innerHTML = '<audio controls src="' + notaVozActual + '"></audio><p style="font-size:12px;color:#0a6b0a;">✅ Nota guardada</p>';
-  } else {
-    bb.style.display = 'none';
-    if (!grabando) pv.innerHTML = '';
-  }
-}
-async function toggleGrabacion() {
-  let VR = window.VoiceRecorderPlugin || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.VoiceRecorder);
-  if (!VR) { mostrarErrorVoz('Aún no carga el grabador, espera 2 segundos'); return; }
-  document.getElementById('aviso-permiso-voz').style.display = 'none';
-  if (grabando) {
-    try {
-      let r = await VR.stopRecording();
-      clearInterval(timerVoz);
-      document.getElementById('txt-tiempo-voz').innerText = '';
-      grabando = false;
-      if (r && r.value && r.value.recordDataBase64) notaVozActual = 'data:audio/mp4;base64,' + r.value.recordDataBase64;
-      actualizarVistaVoz();
-    } catch(e) { grabando = false; clearInterval(timerVoz); actualizarVistaVoz(); }
-    return;
-  }
-  try {
-    let pm = await VR.requestAudioRecordingPermission();
-    if (pm && pm.value === false) { mostrarErrorVoz('Permiso negado. Ve a Ajustes → App → Micrófono'); return; }
-    await VR.startRecording();
-    grabando = true; segVoz = 0;
-    timerVoz = setInterval(function() { segVoz++; document.getElementById('txt-tiempo-voz').innerText = '● ' + segVoz + 's'; actualizarVistaVoz(); }, 1000);
-    actualizarVistaVoz();
-  } catch(e) { mostrarErrorVoz('No se pudo grabar: ' + (e.message || e)); }
-}
-function borrarNotaVoz() { notaVozActual = ''; actualizarVistaVoz(); }
-function renderOpts() {
-  document.getElementById('cantidades').innerHTML = [1, 2, 3, 4, 5].map(function(n) {
-    return '<div class="opt ' + (cantSel === n ? 'sel' : '') + '" onclick="elegirCant(' + n + ')">' + n + '</div>';
-  }).join('');
-  renderChalecos();
-}
-function elegirCant(n) {
-  if (cantSel === n) { cantSel = 0; chalecosSel = []; }
-  else {
-    cantSel = n;
-    let nu = [];
-    for (let i = 0; i < n; i++) nu.push(chalecosSel[i] || { depto: '', talla: '', telas: [], colores: [] });
-    chalecosSel = nu;
-  }
-  renderOpts(); calc();
-}
-function elegirDepto(i, v) { chalecosSel[i].depto = v; renderChalecos(); calc(); }
-function elegirTallaUnica(i, v) { chalecosSel[i].talla = v; renderChalecos(); calc(); }
-function toggleMulti(i, tipo, v) {
-  let a = chalecosSel[i][tipo];
-  let j = a.indexOf(v);
-  if (j >= 0) a.splice(j, 1);
-  else {
-    if (a.length >= 2) { alert('Solo puedes elegir hasta 2'); return; }
-    a.push(v);
-  }
-  renderChalecos(); calc();
-}
-function renderChalecos() {
-  let c = document.getElementById('chalecos-container');
-  if (!cantSel) { c.innerHTML = '<p style="color:#888;font-size:13px;">Primero elige la cantidad</p>'; return; }
-  let tallas = ['XCH', 'CH', 'M', 'G', 'XL', 'XL1', 'XL2'];
-  let telas = ['Gabardina', 'Lisa', 'Puntitos', 'Red'];
-  let colores = ['Amarillo', 'A. Marino', 'A. Rey', 'Gris', 'Naranja', 'Negra'];
-  let h = '';
-  for (let i = 0; i < cantSel; i++) {
-    let ch = chalecosSel[i] || { depto: '', talla: '', telas: [], colores: [] };
-    h += '<div class="chaleco-grupo"><h4 style="margin:0 0 6px;">🦺 Chaleco ' + (i + 1) + '</h4>';
-    h += '<label style="margin:0;">Departamento - solo 1</label><div class="opt-row">' + DEPTOS.map(function(t) {
-      return '<div class="opt ' + (ch.depto === t ? 'sel' : '') + '" onclick="elegirDepto(' + i + ',\'' + t + '\')">' + t + '</div>';
-    }).join('') + '</div>';
-    h += '<label style="margin:0;">Talla - solo 1</label><div class="opt-row talla">' + tallas.map(function(t) {
-      return '<div class="opt ' + (ch.talla === t ? 'sel' : '') + '" onclick="elegirTallaUnica(' + i + ',\'' + t + '\')">' + t + '<small>$' + P[t] + '</small></div>';
-    }).join('') + '</div>';
-    h += '<label style="margin:0;">Tela - hasta 2</label><div class="opt-row">' + telas.map(function(t) {
-      return '<div class="opt ' + (ch.telas.includes(t) ? 'sel' : '') + '" onclick="toggleMulti(' + i + ',\'telas\',\'' + t + '\')">' + t + '</div>';
-    }).join('') + '</div>';
-    h += '<label style="margin:0;">Color - hasta 2</label><div class="opt-row color">' + colores.map(function(t) {
-      return '<div class="opt ' + (ch.colores.includes(t) ? 'sel' : '') + '" onclick="toggleMulti(' + i + ',\'colores\',\'' + t + '\')">' + t + '</div>';
-    }).join('') + '</div></div>';
-  }
-  c.innerHTML = h;
-}
-renderOpts();
-function calc() {
-  let ab = parseFloat(document.getElementById('abono').value || 0);
-  let total = 0, det = [];
-  chalecosSel.forEach(function(ch, idx) {
-    if (ch.talla) { total += P[ch.talla]; det.push('Chaleco ' + (idx + 1) + ' ' + ch.talla + ' $' + P[ch.talla]); }
-  });
-  let resta = total - ab;
-  if (resta < 0) resta = 0;
-  document.getElementById('txt-total').innerText = '$' + total;
-  document.getElementById('txt-abono').innerText = '$' + ab;
-  document.getElementById('txt-resta').innerText = '$' + resta;
-  document.getElementById('txt-detalle-precio').innerText = det.join(' | ') || '-';
-  return { total: total, resta: resta };
-}
-function guardar() {
-  try { localStorage.setItem('pedidos_gaby', JSON.stringify(pedidos)); } catch(e) {}
-  mostrar();
-}
-function guardarMuestras() {
-  try { localStorage.setItem('muestras_gaby', JSON.stringify(muestras)); } catch(e) { alert('Las fotos están muy pesadas, elige fotos más chicas'); }
-}
-function ir(v) {
-  ['menu', 'pedidos', 'guardados', 'reporte', 'total', 'falta', 'muestrario'].forEach(function(s) {
-    document.getElementById(s === 'menu' ? 'menu' : 'sec-' + s).style.display = (v === s ? 'block' : 'none');
-  });
-  if (v === 'muestrario') cambiarTabMuestrario('ver');
-  mostrar();
-  window.scrollTo(0, 0);
-}
-function agregar() {
-  let c = document.getElementById('nombre').value.trim();
-  let tel = document.getElementById('telefono').value.trim();
-  let ab = parseFloat(document.getElementById('abono').value || 0);
-  if (!c || !cantSel) { alert('Falta: Nombre y Cantidad'); return; }
-  for (let i = 0; i < chalecosSel.length; i++) {
-    if (!chalecosSel[i].depto) { alert('En Chaleco ' + (i + 1) + ' elige 1 Departamento'); return; }
-    if (!chalecosSel[i].talla) { alert('En Chaleco ' + (i + 1) + ' elige 1 talla'); return; }
-  }
-  let r = calc();
-  let ahora = new Date();
-  let deptosUnicos = [];
-  chalecosSel.forEach(function(ch) { if (deptosUnicos.indexOf(ch.depto) < 0) deptosUnicos.push(ch.depto); });
-  pedidos.unshift({
-    c: c, telefono: tel, depto: deptosUnicos.join(', '), cant: cantSel,
-    chalecos: JSON.parse(JSON.stringify(chalecosSel)),
-    talla: chalecosSel.map(function(ch) { return ch.talla; }).join(', '),
-    tela: chalecosSel.map(function(ch) { return ch.telas.join('+'); }).join(', '),
-    color: chalecosSel.map(function(ch) { return ch.colores.join('+'); }).join(', '),
-    ab: ab, total: r.total, resta: r.resta, pagado: (r.resta === 0 && r.total > 0), listo: false,
-    fecha: ahora.toLocaleString(), fechaNum: ahora.getTime(), por: U || 'Sin nombre', notaVoz: notaVozActual || ''
-  });
-  document.getElementById('nombre').value = '';
-  document.getElementById('telefono').value = '';
-  document.getElementById('abono').value = '';
-  cantSel = 0; chalecosSel = []; notaVozActual = '';
-  actualizarVistaVoz(); renderOpts(); calc(); guardar();
-  ir('guardados');
-  setTimeout(function() { verTicket(0); }, 150);
-}
-function eliminar(i) {
-  if (!pa() && U === 'Normis') { alert('🔒 Normis solo puede ver'); return; }
-  if (confirm('¿Eliminar este pedido?')) { pedidos.splice(i, 1); guardar(); }
-}
-function eliminarCompletado(i) {
-  if (U !== 'Norbert') { alert('🔒 Solo Norbert puede borrar completados'); return; }
-  if (confirm('¿Eliminar este pedido completado?')) { pedidos.splice(i, 1); guardar(); }
-}
-function toggle(i, campo) {
-  if (campo === 'listo' && !pr()) { alert('🔒 Gaby no puede marcar Listo'); mostrar(); return; }
-  pedidos[i][campo] = !pedidos[i][campo];
-  guardar();
-}
-function sumarAbono(i) {
-  if (!pa()) { alert('🔒 Normis no puede sumar abono'); return; }
-  let inp = document.getElementById('abono-mas-' + i);
-  let extra = parseFloat(inp.value || 0);
-  if (!extra || extra <= 0) { alert('Escribe cuánto abonó'); return; }
-  pedidos[i].ab += extra;
-  pedidos[i].resta = pedidos[i].total - pedidos[i].ab;
-  if (pedidos[i].resta <= 0) { pedidos[i].resta = 0; pedidos[i].pagado = true; }
-  else pedidos[i].pagado = false;
-  guardar();
-  alert('Abono sumado ✅ Lleva $' + pedidos[i].ab + ' de $' + pedidos[i].total);
-}
-function toggleDetalle(i) { abierto = (abierto === i ? -1 : i); mostrar(); }
-function toggleCarpeta() { carpetaAbierta = !carpetaAbierta; mostrar(); }
-function limpiarTelefono(tel) {
-  let solo = (tel || '').replace(/\D/g, '');
-  if (solo.length === 10) solo = '52' + solo;
-  if (solo.length === 11 && solo.charAt(0) === '1') solo = '52' + solo.slice(1);
-  return solo;
-}
-function textoTicketCorto(x) {
-  let l = [];
-  l.push('TICKET - GABY Y NORMIS');
-  l.push('Cliente: ' + x.c);
-  l.push('Depto: ' + x.depto);
-  if (x.chalecos) {
-    x.chalecos.forEach(function(c, idx) {
-      l.push('Chaleco ' + (idx + 1) + ' [' + (c.depto || '-') + ']: ' + (c.talla || '-') + ' - ' + (c.telas ? c.telas.join(' + ') : '-') + ' - ' + (c.colores ? c.colores.join(' + ') : '-'));
-    });
-  }
-  l.push('Total: $' + x.total + ' | Abono: $' + x.ab + ' | Resta: $' + x.resta);
-  l.push('Gracias por tu pedido');
-  return l.join('\n');
-}
-function verTicket(i) {
-  ticketIdx = i;
-  let x = pedidos[i];
-  if (!x) return;
-  let ch = '';
-  if (x.chalecos) {
-    ch = x.chalecos.map(function(c, idx) {
-      return '<div class="chaleco">Chaleco ' + (idx + 1) + ' [' + (c.depto || '-') + ']: ' + (c.talla || '-') + ' - ' + (c.telas ? c.telas.join(' + ') : '-') + ' - ' + (c.colores ? c.colores.join(' + ') : '-') + '</div>';
-    }).join('');
-  }
-  document.getElementById('ticket-contenido').innerHTML =
-    '<div class="ticket"><h2>TICKET</h2><p class="sub">' + (x.fecha || '') + '</p>' +
-    '<div class="fila"><span>Cliente:</span><b>' + x.c + '</b></div>' +
-    '<div class="fila"><span>Tel:</span><span>' + (x.telefono || '-') + '</span></div>' +
-    '<div class="fila"><span>Depto:</span><span>' + x.depto + '</span></div>' +
-    '<div class="linea"></div>' + ch +
-    '<div class="linea"></div>' +
-    '<div class="fila"><span>Total:</span><b>$' + x.total + '</b></div>' +
-    '<div class="fila"><span>Abono:</span><span>$' + x.ab + '</span></div>' +
-    '<div class="fila"><span>Resta:</span><b>' + (x.resta === 0 ? '$0' : '$' + x.resta) + '</b></div>' +
-    '<div class="fila"><span>Estado:</span><span>' + (x.pagado ? 'Pagado' : 'Falta pagar') + ' / ' + (x.listo ? 'Listo' : 'No listo') + '</span></div>' +
-    '<div class="linea"></div><p style="text-align:center;margin:0;font-size:12px;color:#666;">Gracias por tu pedido</p></div>';
-  document.getElementById('txt-numero-whatsapp').innerText = x.telefono ? 'Se enviará a: ' + x.telefono : 'Este pedido no tiene teléfono. Si picas WhatsApp te pedirá el número.';
-  document.getElementById('modal-ticket').style.display = 'flex';
-}
-function cerrarTicket() { document.getElementById('modal-ticket').style.display = 'none'; }
-function dibujarTicketImagen(x) {
-  let cv = document.createElement('canvas');
-  let ctx = cv.getContext('2d');
-  let W = 520;
-  let alto = 440 + (x.chalecos ? x.chalecos.length * 36 : 30);
-  cv.width = W; cv.height = alto;
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, alto);
-  let y = 42;
-  ctx.fillStyle = '#111111'; ctx.textAlign = 'center'; ctx.font = '800 22px sans-serif'; ctx.fillText('TICKET', W / 2, y);
-  y += 22; ctx.font = '400 13px sans-serif'; ctx.fillStyle = '#666666'; ctx.fillText(x.fecha || '', W / 2, y);
-  y += 18;
-  ctx.strokeStyle = '#999999'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(W - 20, y); ctx.stroke(); ctx.setLineDash([]);
-  y += 30; ctx.textAlign = 'left'; ctx.fillStyle = '#111111';
-  function fila(a, b, bold) {
-    ctx.font = '400 16px sans-serif'; ctx.fillText(a, 16, y);
-    ctx.font = bold ? '800 16px sans-serif' : '400 16px sans-serif';
-    ctx.textAlign = 'right'; ctx.fillText(b, W - 20, y); ctx.textAlign = 'left'; y += 28;
-  }
-  fila('Cliente:', x.c, true);
-  fila('Tel:', x.telefono || '-');
-  fila('Depto:', x.depto);
-  y += 4; ctx.strokeStyle = '#999999'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(W - 20, y); ctx.stroke(); ctx.setLineDash([]);
-  y += 30;
-  if (x.chalecos) {
-    x.chalecos.forEach(function(ch, idx) {
-      ctx.font = '400 15px sans-serif'; ctx.fillStyle = '#222222';
-      ctx.fillText('Chaleco ' + (idx + 1) + ' [' + (ch.depto || '-') + ']: ' + (ch.talla || '-') + ' - ' + (ch.telas ? ch.telas.join(' + ') : '-') + ' - ' + (ch.colores ? ch.colores.join(' + ') : '-'), 20, y);
-      y += 28;
-    });
-  }
-  y += 6; ctx.strokeStyle = '#999999'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(W - 20, y); ctx.stroke(); ctx.setLineDash([]);
-  y += 30;
-  fila('Total:', '$' + x.total, true);
-  fila('Abono:', '$' + x.ab);
-  fila('Resta:', '$' + x.resta, true);
-  fila('Estado:', (x.pagado ? 'Pagado' : 'Falta pagar') + ' / ' + (x.listo ? 'Listo' : 'No listo'));
-  y += 10; ctx.strokeStyle = '#999999'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(W - 20, y); ctx.stroke(); ctx.setLineDash([]);
-  y += 30; ctx.textAlign = 'center'; ctx.font = '400 13px sans-serif'; ctx.fillStyle = '#666666'; ctx.fillText('Gracias por tu pedido', W / 2, y);
-  return cv;
-}
-function descargarImagenTicket(x, blob) {
-  let nombre = 'ticket-' + x.c.replace(/\s+/g, '-') + '.png';
-  let url = URL.createObjectURL(blob);
-  let a = document.createElement('a');
-  a.href = url; a.download = nombre;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
-  return nombre;
-}
-async function compartirTicketImagen() {
-  if (ticketIdx < 0 || !pedidos[ticketIdx]) { alert('Primero abre un ticket'); return; }
-  let x = pedidos[ticketIdx];
-  let btn = document.getElementById('btn-compartir-ticket');
-  let viejo = btn.innerText;
-  btn.innerText = '⏳ Creando imagen...';
-  try {
-    let cv = dibujarTicketImagen(x);
-    let blob = await new Promise(function(res) { cv.toBlob(res, 'image/png'); });
-    if (!blob) throw new Error('no blob');
-    let file = new File([blob], 'ticket-' + x.c.replace(/\s+/g, '-') + '.png', { type: 'image/png' });
-    if (navigator.share) {
-      try {
-        await navigator.share({ files: [file], title: 'Ticket - ' + x.c, text: 'Ticket de ' + x.c });
-        btn.innerText = viejo;
-        return;
-      } catch(e) {
-        if (e && e.name === 'AbortError') { btn.innerText = viejo; return; }
-      }
-    }
-    descargarImagenTicket(x, blob);
-    alert('Imagen descargada ✅ Ahora la puedes mandar por WhatsApp desde tu galería');
-  } catch(e) {
-    alert('No se pudo compartir la imagen: ' + (e.message || e));
-  }
-  btn.innerText = viejo;
-}
-async function compartirWhatsAppNumero() {
-  if (ticketIdx < 0 || !pedidos[ticketIdx]) { alert('Primero abre un ticket'); return; }
-  let x = pedidos[ticketIdx];
-  let tel = (x.telefono || '').trim();
-  if (!tel) {
-    tel = prompt('Este pedido no tiene teléfono. Escribe el número a donde mandar el ticket (10 dígitos):', '');
-    if (!tel) return;
-    x.telefono = tel;
-    guardar();
-  }
-  let numero = limpiarTelefono(tel);
-  if (numero.length < 12) {
-    alert('El número no se ve completo. Debe ser 10 dígitos, ej: 55 1234 5678');
-    return;
-  }
-  try {
-    let cv = dibujarTicketImagen(x);
-    let blob = await new Promise(function(res) { cv.toBlob(res, 'image/png'); });
-    let file = new File([blob], 'ticket-' + x.c.replace(/\s+/g, '-') + '.png', { type: 'image/png' });
-    if (navigator.share) {
-      try {
-        await navigator.share({ files: [file], title: 'Ticket - ' + x.c, text: textoTicketCorto(x) });
-        return;
-      } catch(e) {
-        if (e && e.name === 'AbortError') return;
-      }
-    }
-  } catch(e) {}
-  let cv2 = dibujarTicketImagen(x);
-  let blob2 = await new Promise(function(res) { cv2.toBlob(res, 'image/png'); });
-  descargarImagenTicket(x, blob2);
-  let texto = encodeURIComponent(textoTicketCorto(x) + '\n\nTe acabo de descargar la imagen del ticket, te la mando aquí mismo 👆');
-  window.open('https://wa.me/' + numero + '?text=' + texto, '_blank');
-  alert('Imagen descargada ✅ Ya te abrí el WhatsApp a ' + tel + '. En WhatsApp pica el clip 📎 y manda la imagen que se descargó.');
-}
-function pasarACopiar() {
-  cerrarTicket();
-  copiarIdx = ticketIdx;
-  let x = pedidos[ticketIdx];
-  document.getElementById('modal-texto').innerText = 'Vas a copiar el pedido de ' + x.c + ' (' + x.depto + ' - ' + x.cant + ' Chaleco(s)).';
-  document.getElementById('input-nuevo-nombre').value = x.c;
-  document.getElementById('modal-copiar').style.display = 'flex';
-}
-function cerrarModal() { document.getElementById('modal-copiar').style.display = 'none'; copiarIdx = -1; }
-function confirmarCopiar() {
-  if (copiarIdx < 0) return;
-  let o = pedidos[copiarIdx];
-  let nn = document.getElementById('input-nuevo-nombre').value.trim() || o.c;
-  let ahora = new Date();
-  let copia = JSON.parse(JSON.stringify(o));
-  copia.c = nn; copia.ab = 0; copia.resta = copia.total; copia.pagado = false; copia.listo = false;
-  copia.fecha = ahora.toLocaleString(); copia.fechaNum = ahora.getTime(); copia.por = U || 'Copia';
-  pedidos.unshift(copia);
-  guardar(); cerrarModal();
-  alert('Pedido copiado ✅ para ' + nn);
-  ir('guardados');
-}
-function leerArchivoComoDataURL(file) {
-  return new Promise(function(res, rej) {
-    if (!file) { res(''); return; }
-    let r = new FileReader();
-    r.onload = function() { res(r.result); };
-    r.onerror = function() { rej(); };
-    r.readAsDataURL(file);
-  });
-}
-let tabMuestrario = 'ver';
-function cambiarTabMuestrario(tab) {
-  tabMuestrario = tab;
-  let v = document.getElementById('tab-ver-muestras');
-  let c = document.getElementById('tab-crear-muestra');
-  if (v) v.style.display = tab === 'ver' ? 'block' : 'none';
-  if (c) c.style.display = tab === 'crear' ? 'block' : 'none';
-  let b1 = document.getElementById('btn-tab-muestras');
-  let b2 = document.getElementById('btn-tab-crear');
-  if (b1) { b1.style.background = tab === 'ver' ? '#111' : '#eee'; b1.style.color = tab === 'ver' ? '#fff' : '#333'; }
-  if (b2) { b2.style.background = tab === 'crear' ? '#111' : '#eee'; b2.style.color = tab === 'crear' ? '#fff' : '#333'; }
-}
-async function previsualizarFotosMuestra() {
-  let input = document.getElementById('muestra-fotos');
-  let files = Array.from(input.files || []).slice(0, 2);
-  fotosMuestraTemp = [];
-  let prev = document.getElementById('preview-fotos-muestra');
-  let txt = document.getElementById('txt-fotos-muestra');
-  if (!files.length) { prev.innerHTML = ''; txt.innerText = 'Sin fotos todavía. Puedes elegir 1 o 2.'; return; }
-  for (let f of files) fotosMuestraTemp.push(await leerArchivoComoDataURL(f));
-  prev.innerHTML = fotosMuestraTemp.map(function(u) { return '<img src="' + u + '">'; }).join('');
-  txt.innerText = '✅ ' + fotosMuestraTemp.length + ' foto(s) lista(s). Si quieres cambiarlas, vuelve a picar el cuadro.';
-}
-async function agregarMuestra() {
-  let nombre = document.getElementById('muestra-nombre').value.trim();
-  let desc = document.getElementById('muestra-desc').value.trim();
-  let fotos = fotosMuestraTemp.slice();
-  if (!fotos.length) {
-    let input = document.getElementById('muestra-fotos');
-    let files = Array.from(input.files || []).slice(0, 2);
-    for (let f of files) fotos.push(await leerArchivoComoDataURL(f));
-  }
-  if (!nombre) { alert('Falta el nombre de la muestra'); return; }
-  if (!fotos.length && !desc) { alert('Agrega al menos 1 foto o una descripción'); return; }
-  muestras.unshift({ nombre: nombre, desc: desc, fotos: fotos, fecha: new Date().toLocaleString(), por: U || '' });
-  guardarMuestras();
-  document.getElementById('muestra-nombre').value = '';
-  document.getElementById('muestra-desc').value = '';
-  document.getElementById('muestra-fotos').value = '';
-  document.getElementById('preview-fotos-muestra').innerHTML = '';
-  document.getElementById('txt-fotos-muestra').innerText = 'Sin fotos todavía. Puedes elegir 1 o 2.';
-  fotosMuestraTemp = [];
-  mostrar();
-  cambiarTabMuestrario('ver');
-  alert('Muestra guardada ✅');
-}
-function eliminarMuestra(i) {
-  if (confirm('¿Eliminar esta muestra?')) { muestras.splice(i, 1); guardarMuestras(); mostrar(); }
-}
-function verMuestraGrande(i) {
-  let m = muestras[i];
-  if (!m) return;
-  document.getElementById('modal-muestra-nombre').innerText = m.nombre || 'Muestra';
-  let fotos = m.fotos || [];
-  document.getElementById('modal-muestra-fotos').innerHTML = fotos.map(function(f) { return '<img class="muestra-grande-img" src="' + f + '">'; }).join('');
-  document.getElementById('modal-muestra-desc').innerText = m.desc || 'Sin descripción';
-  document.getElementById('modal-muestra-fecha').innerText = (m.fecha || '') + (m.por ? ' • Por: ' + m.por : '');
-  document.getElementById('modal-muestra').style.display = 'flex';
-}
-function cerrarMuestraGrande() { document.getElementById('modal-muestra').style.display = 'none'; }
-function mostrarMuestras() {
-  let el = document.getElementById('lista-muestras');
-  if (!el) return;
-  if (!muestras.length) { el.innerHTML = '<p style="color:#888;text-align:center;grid-column:1/-1;">Aún no hay muestras. Ve a Crear Muestra y agrega la primera.</p>'; return; }
-  el.innerHTML = muestras.map(function(m, i) {
-    let fotos = m.fotos || [];
-    let principal = fotos[0] ? '<img class="muestra-foto-principal" src="' + fotos[0] + '">' : '<div class="muestra-foto-principal" style="display:flex;align-items:center;justify-content:center;color:#888;font-size:12px;">Sin foto</div>';
-    let badge = fotos.length > 1 ? '<span class="muestra-num">📸 ' + fotos.length + '</span>' : '';
-    return '<div class="muestra-card"><div onclick="verMuestraGrande(' + i + ')">' + badge + principal + '<div class="muestra-etiqueta"><b>' + (m.nombre || 'Muestra') + '</b><span>' + (m.desc || 'Sin descripción') + '</span></div></div><button class="btn-eliminar-muestra" onclick="eliminarMuestra(' + i + ')">🗑 Eliminar</button></div>';
-  }).join('');
-}
-function htmlPedidoDetalle(x, i) {
-  let pct = x.total > 0 ? Math.min(100, Math.round((x.ab / x.total) * 100)) : 0;
-  let abonoHTML = '';
-  if (pa()) {
-    abonoHTML = '<div class="abono-box"><label style="margin:0;">Sumar abono</label><input id="abono-mas-' + i + '" type="number" placeholder="$ ¿Cuánto abonó?"><button class="btn-sumar" onclick="sumarAbono(' + i + ');event.stopPropagation()">+ Sumar Abono</button></div>';
-  } else {
-    abonoHTML = '<div class="abono-box"><p style="margin:0;color:#888;font-size:13px;">👀 Solo puedes ver. No puedes abonar.</p></div>';
-  }
-  let ct = '';
-  if (x.chalecos) ct = x.chalecos.map(function(ch, idx) {
-    return 'Chaleco ' + (idx + 1) + ' [' + (ch.depto || '-') + ']: Talla ' + (ch.talla || '-') + ' | Tela ' + (ch.telas ? ch.telas.join(' + ') : '-') + ' | Color ' + (ch.colores ? ch.colores.join(' + ') : '-');
-  }).join('<br>');
-  let isOpen = abierto === i;
-  let nota = x.notaVoz ? '<div style="margin:8px 0;"><span class="nota-mini">🎤 Tiene nota de voz</span><audio controls src="' + x.notaVoz + '"></audio></div>' : '';
-  return '<div><div class="pedido-mini" onclick="toggleDetalle(' + i + ')"><div><b>' + x.c + ' ' + (x.notaVoz ? '🎤' : '') + '</b><br><span class="small">' + x.depto + ' • ' + x.cant + ' Chaleco(s) • ' + (x.telefono ? '📱 ' + x.telefono + ' • ' : '') + (isOpen ? '▼ Cerrar' : '▶ Ver detalle') + '</span><br><button class="img-btn" onclick="verTicket(' + i + ');event.stopPropagation()">🧾 Ver ticket</button></div><div style="text-align:right;"><div style="font-size:12px;color:#888;">Falta pagar</div><div class="resta ' + (x.resta === 0 ? 'ok' : '') + '">' + (x.resta === 0 ? '✅ $0' : '$' + x.resta) + '</div></div></div><div class="detalle ' + (isOpen ? 'show' : '') + '"><span class="small">' + ct + '<br>Tel: ' + (x.telefono || '-') + ' | ' + (x.fecha || '') + ' | Por: ' + (x.por || '--') + '</span><br>' + nota + '<span class="small">Total: $' + x.total + ' | Abono: $' + x.ab + ' | Resta: $' + x.resta + '</span><br><div class="progress"><div style="width:' + pct + '%"></div></div><small>' + pct + '% pagado</small><br>' + (x.pagado ? '<span class="badge badge-pagado">✓ Pagado</span>' : '<span class="badge badge-no">○ Falta $' + x.resta + '</span>') + ' ' + (x.listo ? '<span class="badge badge-listo">✓ Listo</span>' : '<span class="badge badge-no">○ No Listo</span>') + '<br>' + abonoHTML + '<button class="img-btn" onclick="verTicket(' + i + ');event.stopPropagation()">🧾 Ver ticket</button>' + (pa() ? '<button class="del" onclick="eliminar(' + i + ');event.stopPropagation()">🗑 Eliminar</button>' : '') + '</div></div>';
-}
-function mostrar() {
-  let activos = pedidos.map(function(p, idx) { return { p: p, idx: idx }; }).filter(function(o) { return !(o.p.listo && o.p.pagado); });
-  let archivados = pedidos.map(function(p, idx) { return { p: p, idx: idx }; }).filter(function(o) { return (o.p.listo && o.p.pagado); });
-  archivados.sort(function(a, b) { return (b.p.fechaNum || 0) - (a.p.fechaNum || 0); });
-  let totG = 0, faltaTotal = 0;
-  pedidos.forEach(function(x) { totG += x.total; faltaTotal += x.resta; });
-  let h = '';
-  activos.forEach(function(o) { h += htmlPedidoDetalle(o.p, o.idx); });
-  if (!activos.length) h = '<p style="color:#888;">No hay pedidos activos.</p>';
-  document.getElementById('lista').innerHTML = h;
-  document.getElementById('num-completados').innerText = archivados.length;
-  document.getElementById('txt-carpeta').innerText = carpetaAbierta ? '▼ Cerrar' : '▶ Toca para ver';
-  let ha = '';
-  archivados.forEach(function(o) {
-    ha += '<div class="completado-item" onclick="verTicket(' + o.idx + ')"><div><b>' + o.p.c + '</b><br><span class="small">' + o.p.depto + '</span></div><div style="text-align:right;"><span style="font-size:12px;color:#888;">' + (o.p.fecha || '') + '</span><br><span style="font-size:14px;">🧾 Ver ticket ▶</span>' + (U === 'Norbert' ? '<br><button class="del" onclick="eliminarCompletado(' + o.idx + ');event.stopPropagation()">🗑 Eliminar</button>' : '') + '</div></div>';
-  });
-  if (!archivados.length) ha = '<p style="color:#888;">Aún no hay completados.</p>';
-  document.getElementById('lista-archivados').innerHTML = ha;
-  document.getElementById('lista-archivados').style.display = carpetaAbierta ? 'block' : 'none';
-  let hr = '';
-  let puedeRep = pr();
-  let pendientesReporte = pedidos.map(function(p, idx) { return { p: p, idx: idx }; }).filter(function(o) { return !(o.p.pagado && o.p.listo); });
-  pendientesReporte.forEach(function(o) {
-    let x = o.p, i = o.idx;
-    hr += '<div class="reporte-item"><div class="info"><b>' + x.c + ' ' + (x.notaVoz ? '🎤' : '') + '</b><br><span class="small">' + x.depto + '</span></div><span class="badge ' + (x.pagado ? 'badge-pagado' : 'badge-no') + '">' + (x.pagado ? '✓ Pagado' : '○ Falta $' + x.resta) + '</span>' + (puedeRep ? '<label class="check-box ' + (x.listo ? 'on-listo' : '') + '" style="flex:0 0 95px;"><input type="checkbox" ' + (x.listo ? 'checked' : '') + ' onchange="toggle(' + i + ',\'listo\')"> Listo</label>' : '<label class="check-box disabled" style="flex:0 0 95px;"><input type="checkbox" disabled ' + (x.listo ? 'checked' : '') + '> ' + (x.listo ? '✓ Listo' : '○ Listo') + '</label>') + '</div>';
-  });
-  if (!pendientesReporte.length) hr = '<p style="color:#0a6b0a;">✅ Todo terminado. Los completados están en Pedidos Guardados → Pedidos Completados.</p>';
-  document.getElementById('lista-reporte').innerHTML = hr;
-  let lt = '';
-  let ord = pedidos.map(function(p, idx) { return { p: p, idx: idx }; }).sort(function(a, b) { return (b.p.fechaNum || 0) - (a.p.fechaNum || 0); });
-  ord.forEach(function(o) {
-    lt += '<div class="lista-simple-item"><div><b>' + o.p.c + ' ' + (o.p.notaVoz ? '🎤' : '') + '</b><br><span class="small">' + (o.p.fecha || '') + ' • ' + o.p.depto + '</span></div><div style="text-align:right;"><b>$' + o.p.total + '</b><br><span style="color:' + (o.p.resta === 0 ? '#0a6b0a' : '#c00') + ';">' + (o.p.resta === 0 ? '✅ Pagado' : 'Falta $' + o.p.resta) + '</span></div></div>';
-  });
-  if (!pedidos.length) lt = '<p style="color:#888;">No hay pedidos.</p>';
-  document.getElementById('lista-total').innerHTML = lt;
-  document.getElementById('total-total').innerText = 'Total general: $' + totG;
-  let deudores = pedidos.map(function(p, idx) { return { p: p, idx: idx }; }).filter(function(o) { return o.p.resta > 0; }).sort(function(a, b) { return (a.p.fechaNum || 0) - (b.p.fechaNum || 0); });
-  let lf = '';
-  deudores.forEach(function(o) {
-    lf += '<div class="lista-simple-item"><div><b>' + o.p.c + '</b><br><span class="small">' + (o.p.fecha || '') + '</span></div><div style="text-align:right;"><b style="color:#c00;">Falta $' + o.p.resta + '</b><br><span class="small">Total $' + o.p.total + '</span></div></div>';
-  });
-  if (!deudores.length) lf = '<p style="color:#0a6b0a;">✅ Nadie debe. Todo pagado.</p>';
-  document.getElementById('lista-falta').innerHTML = lf;
-  document.getElementById('total-falta').innerText = 'Falta cobrar total: $' + faltaTotal;
-  document.getElementById('r-total').innerText = pedidos.length;
-  document.getElementById('r-total-dinero').innerText = '$' + totG;
-  document.getElementById('r-resta').innerText = '$' + faltaTotal;
-  document.getElementById('r-pagado').innerText = pedidos.filter(function(x) { return x.pagado; }).length;
-  document.getElementById('r-listo').innerText = pedidos.filter(function(x) { return x.listo; }).length;
-  mostrarMuestras();
-}
-window.ir = ir;
-window.agregar = agregar;
-window.eliminar = eliminar;
-window.eliminarCompletado = eliminarCompletado;
-window.toggle = toggle;
-window.sumarAbono = sumarAbono;
-window.toggleDetalle = toggleDetalle;
-window.toggleCarpeta = toggleCarpeta;
-window.verTicket = verTicket;
-window.cerrarTicket = cerrarTicket;
-window.compartirTicketImagen = compartirTicketImagen;
-window.compartirWhatsAppNumero = compartirWhatsAppNumero;
-window.pasarACopiar = pasarACopiar;
-window.cerrarModal = cerrarModal;
-window.confirmarCopiar = confirmarCopiar;
-window.mostrar = mostrar;
-window.mostrarApp = mostrarApp;
-window.toggleGrabacion = toggleGrabacion;
-window.borrarNotaVoz = borrarNotaVoz;
-window.elegirCant = elegirCant;
-window.elegirDepto = elegirDepto;
-window.elegirTallaUnica = elegirTallaUnica;
-window.toggleMulti = toggleMulti;
-window.renderOpts = renderOpts;
-window.calc = calc;
-window.agregarMuestra = agregarMuestra;
-window.eliminarMuestra = eliminarMuestra;
-window.cambiarTabMuestrario = cambiarTabMuestrario;
-window.previsualizarFotosMuestra = previsualizarFotosMuestra;
-window.verMuestraGrande = verMuestraGrande;
-window.cerrarMuestraGrande = cerrarMuestraGrande;
-</script>
-</body>
-</html>
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyAs8iH9EF2oy0dEQDCMRIq4SomjA72A_Nk",authDomain:"chalecos-airport.firebaseapp.com",projectId:"chalecos-airport",storageBucket:"chalecos-airport.firebasestorage.app",messagingSenderId:"929530195220",appId:"1:929530195220:web:809044afd40c66aacb2601"};
+const app=initializeApp(firebaseConfig); const db=getFirestore(app);
+let USUARIOS_MAP={norbert:"Norbert",gaby:"Gaby",normis:"Normis"};
+let usuarioActual=localStorage.getItem('usuario_gaby')||'';
+let pedidos=[]; let muestras=[]; let cantSel=0; let deptoSel=''; let chalecosSel=[]; let abierto=''; let copiarId=''; let notaVozActual='';
+let PRECIOS={XCH:220,CH:240,M:260,G:280,XL:300,XL1:320,XL2:340};
+window.entrar=()=>{let raw=document.getElementById('clave').value.trim().toLowerCase(); if(USUARIOS_MAP[raw]){usuarioActual=USUARIOS_MAP[raw]; localStorage.setItem('usuario_gaby',usuarioActual); document.getElementById('error-login').style.display='none'; mostrarApp();} else document.getElementById('error-login').style.display='block';}
+window.salir=()=>{localStorage.removeItem('usuario_gaby'); usuarioActual=''; document.getElementById('login').style.display='block'; document.getElementById('app').style.display='none';}
+function mostrarApp(){ if(!usuarioActual){document.getElementById('login').style.display='block'; document.getElementById('app').style.display='none'; return;} document.getElementById('login').style.display='none'; document.getElementById('app').style.display='block'; document.getElementById('txt-usuario').innerText='Hola, '+usuarioActual+' 👋'; document.getElementById('txt-permiso').innerText= usuarioActual==='Gaby'?'Eres Gaby: Puedes ver Reporte, pero no puedes marcar Listo. Sí puedes abonar.': usuarioActual==='Normis'?'Eres Normis: Puedes ver Guardados, pero no puedes abonar. Sí puedes marcar Listo.':'Eres Norbert: Puedes modificar todo - Abonar y Marcar Listo'; renderOpts(); escuchar(); }
+document.getElementById('clave').addEventListener('keypress',e=>{if(e.key==='Enter') entrar();});
+function escuchar(){ onSnapshot(query(collection(db,'pedidos'),orderBy('fechaNum','desc')),snap=>{pedidos=snap.docs.map(d=>({id:d.id,...d.data()})); mostrar();}); onSnapshot(query(collection(db,'muestrario'),orderBy('fechaNum','desc')),snap=>{muestras=snap.docs.map(d=>({id:d.id,...d.data()})); mostrarMuest();}); }
+function puedeAbonar(){return usuarioActual!=='Normis';} function puedeListo(){return usuarioActual!=='Gaby';}
+window.abrirGrabadorNativo=()=>{document.getElementById('input-grabar-nativo').click();}
+window.archivoVozElegido=(input)=>{let f=input.files&&input.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{notaVozActual=r.result; document.getElementById('btn-grabar').innerText='↻ Grabar otra vez'; document.getElementById('btn-borrar-voz').style.display='block'; document.getElementById('audio-preview').innerHTML='<audio controls src="'+notaVozActual+'"></audio><p style="font-size:12px;color:#0a6b0a">✅ Nota guardada</p>';}; r.readAsDataURL(f); input.value='';}
+window.borrarNotaVoz=()=>{notaVozActual=''; document.getElementById('audio-preview').innerHTML=''; document.getElementById('btn-borrar-voz').style.display='none'; document.getElementById('btn-grabar').innerText='● Grabar';}
+function renderOpts(){ let deptos=['Aeromexico','Cargo','Connect','Marina','Remolque','Servicio']; document.getElementById('deptos').innerHTML=deptos.map(t=>`<div class="opt ${deptoSel===t?'sel':''}" onclick="deptoSel='${t}';renderOpts()">${t}</div>`).join(''); document.getElementById('cantidades').innerHTML=[1,2,3,4,5].map(n=>`<div class="opt ${cantSel===n?'sel':''}" onclick="elegirCant(${n})">${n}</div>`).join(''); renderChalecos(); }
+window.renderOpts=renderOpts; window.deptoSel='';
+window.elegirCant=(n)=>{ if(cantSel===n){cantSel=0; chalecosSel=[];} else{cantSel=n; let nu=[]; for(let i=0;i<n;i++) nu.push(chalecosSel[i]||{talla:'',telas:[],colores:[]}); chalecosSel=nu;} renderOpts(); calc(); }
+window.elegirTallaUnica=(idx,v)=>{chalecosSel[idx].talla=v; renderChalecos(); calc();}
+window.toggleMulti=(idx,tipo,v)=>{let a=chalecosSel[idx][tipo]; let i=a.indexOf(v); if(i>=0) a.splice(i,1); else {if(a.length>=2){alert('Solo hasta 2'); return;} a.push(v);} renderChalecos(); calc();}
+function renderChalecos(){ let c=document.getElementById('chalecos-container'); if(!cantSel){c.innerHTML='<p class="small">Primero elige cantidad</p>'; return;} let tallas=['XCH','CH','M','G','XL','XL1','XL2']; let telas=['Gabardina','Lisa','Puntitos','Red']; let colores=['Amarillo','A. Marino','A. Rey','Gris','Naranja','Negra']; let h=''; for(let i=0;i<cantSel;i++){let ch=chalecosSel[i]; h+=`<div class="chaleco-grupo"><h4>🦺 Chaleco ${i+1}</h4><label>Talla - solo 1</label><div class="opt-row talla">${tallas.map(t=>`<div class="opt ${ch.talla===t?'sel':''}" onclick="elegirTallaUnica(${i},'${t}')">${t}<small>$${PRECIOS[t]}</small></div>`).join('')}</div><label>Tela - hasta 2</label><div class="opt-row">${telas.map(t=>`<div class="opt ${ch.telas.includes(t)?'sel':''}" onclick="toggleMulti(${i},'telas','${t}')">${t}</div>`).join('')}</div><label>Color - hasta 2</label><div class="opt-row">${colores.map(t=>`<div class="opt ${ch.colores.includes(t)?'sel':''}" onclick="toggleMulti(${i},'colores','${t}')">${t}</div>`).join('')}</div></div>`;} c.innerHTML=h; }
+window.calc=calc; function calc(){let ab=parseFloat(document.getElementById('abono').value||0); let total=0; let det=[]; chalecosSel.forEach((ch,idx)=>{if(ch.talla){total+=PRECIOS[ch.talla]; det.push('Ch '+(idx+1)+' '+ch.talla+' $'+PRECIOS[ch.talla]);}}); let resta=Math.max(0,total-ab); document.getElementById('txt-total').innerText='$'+total; document.getElementById('txt-abono').innerText='$'+ab; document.getElementById('txt-resta').innerText='$'+resta; document.getElementById('txt-detalle-precio').innerText=det.join(' | ')||'-'; return {total,resta};}
+window.ir=(v)=>{['menu','sec-pedidos','sec-guardados','sec-reporte','sec-total','sec-falta','sec-completados','sec-muestrario'].forEach(id=>document.getElementById(id).style.display='none'); document.getElementById(v==='menu'?'menu':'sec-'+v).style.display='block'; window.scrollTo(0,0); mostrar(); mostrarMuest();}
+window.agregar=async()=>{let c=document.getElementById('nombre').value.trim(); let tel=document.getElementById('telefono').value.trim(); let ab=parseFloat(document.getElementById('abono').value||0); if(!c||!deptoSel||!cantSel){alert('Falta: Nombre, Departamento y Cantidad'); return;} for(let i=0;i<chalecosSel.length;i++){if(!chalecosSel[i].talla){alert('En Chaleco '+(i+1)+' elige 1 talla'); return;}} let {total,resta}=calc(); await addDoc(collection(db,'pedidos'),{c,telefono:tel,depto:deptoSel,cant:cantSel,chalecos:JSON.parse(JSON.stringify(chalecosSel)),ab,total,resta,pagado:(resta===0&&total>0),listo:false,fecha:new Date().toLocaleString(),fechaNum:Date.now(),por:usuarioActual,notaVoz:notaVozActual||''}); document.getElementById('nombre').value=''; document.getElementById('telefono').value=''; document.getElementById('abono').value=''; cantSel=0; chalecosSel=[]; deptoSel=''; notaVozActual=''; document.getElementById('audio-preview').innerHTML=''; renderOpts(); calc(); alert('Pedido guardado ✅ Ya lo ve la otra persona'); ir('guardados');}
+window.toggleDetalle=(id)=>{abierto=(abierto===id?'':id); mostrar();}
+window.sumarAbono=async(id)=>{ if(!puedeAbonar()){alert('🔒 Normis no puede abonar'); return;} let inp=document.getElementById('abono-mas-'+id); let extra=parseFloat(inp.value||0); if(!extra||extra<=0){alert('Escribe cuánto abonó'); return;} let p=pedidos.find(x=>x.id===id); let nuevoAb=p.ab+extra; let nuevaResta=Math.max(0,p.total-nuevoAb); await updateDoc(doc(db,'pedidos',id),{ab:nuevoAb,resta:nuevaResta,pagado:(nuevaResta===0&&p.total>0)}); alert('Abono sumado ✅');}
+window.toggleListo=async(id)=>{ if(!puedeListo()){alert('🔒 Gaby no puede marcar Listo'); return;} let p=pedidos.find(x=>x.id===id); await updateDoc(doc(db,'pedidos',id),{listo:!p.listo});}
+window.eliminar=async(id)=>{ if(confirm('¿Eliminar este pedido?')) await deleteDoc(doc(db,'pedidos',id));}
+window.abrirCopiar=(id)=>{copiarId=id; let x=pedidos.find(p=>p.id===id); document.getElementById('modal-texto').innerText='Vas a copiar el pedido de '+x.c+' ('+x.depto+' - '+x.cant+' Chaleco(s))'; document.getElementById('input-nuevo-nombre').value=x.c; document.getElementById('modal-copiar').classList.add('show');}
+window.cerrarModal=()=>{document.getElementById('modal-copiar').classList.remove('show'); copiarId='';}
+window.confirmarCopiar=async()=>{let o=pedidos.find(p=>p.id===copiarId); let nn=document.getElementById('input-nuevo-nombre').value.trim()||o.c; await addDoc(collection(db,'pedidos'),{c:nn,telefono:o.telefono||'',depto:o.depto,cant:o.cant,chalecos:o.chalecos,ab:0,total:o.total,resta:o.total,pagado:false,listo:false,fecha:new Date().toLocaleString(),fechaNum:Date.now(),por:usuarioActual,notaVoz:o.notaVoz||''}); cerrarModal(); alert('Pedido copiado ✅'); ir('guardados');}
+window.descargarImagen=(id)=>{let x=pedidos.find(p=>p.id===id); let cv=document.createElement('canvas'); cv.width=700; cv.height=900; let ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,700,900); ctx.fillStyle='#111'; ctx.fillRect(0,0,700,130); ctx.fillStyle='#fff'; ctx.font='900 42px sans-serif'; ctx.textAlign='center'; ctx.fillText('🐾 GABY Y NORMIS',350,65); ctx.font='20px sans-serif'; ctx.fillText('PEDIDO',350,105); ctx.fillStyle='#111'; ctx.textAlign='left'; let y=190; [['Cliente:',x.c],['Telefono:',x.telefono||'-'],['Departamento:',x.depto],['Cantidad:',x.cant+' Chalecos'],['Abono:','$'+x.ab],['Resta:','$'+x.resta],['Total:','$'+x.total],['Pagado:',x.pagado?'SI':'NO'],['Listo:',x.listo?'SI':'NO'],['Fecha:',x.fecha||'']].forEach(l=>{ctx.font='700 26px sans-serif'; ctx.fillText(l[0],40,y); ctx.font='400 26px sans-serif'; ctx.fillText(String(l[1]),280,y); y+=48;}); if(x.chalecos) x.chalecos.forEach((ch,idx)=>{y+=10; ctx.font='700 26px sans-serif'; ctx.fillText('Chaleco '+(idx+1)+':',40,y); y+=36; ctx.font='400 22px sans-serif'; ctx.fillText('Talla: '+(ch.talla||''),60,y); y+=32; ctx.fillText('Tela: '+(ch.telas?ch.telas.join(' + '):''),60,y); y+=32; ctx.fillText('Color: '+(ch.colores?ch.colores.join(' + '):''),60,y); y+=10;}); ctx.fillStyle='#888'; ctx.font='16px sans-serif'; ctx.textAlign='center'; ctx.fillText('Gracias por tu pedido ❤️',350,870); let a=document.createElement('a'); a.download='pedido-'+x.c.replace(/\s+/g,'-')+'.png'; a.href=cv.toDataURL('image/png'); a.click();}
+function htmlDetalle(p){ let pct=p.total>0?Math.min(100,Math.round((p.ab/p.total)*100)):0; let chalTxt=p.chalecos?p.chalecos.map((ch,i)=>`Ch ${i+1}: ${ch.talla} | ${ch.telas.join(' + ')} | ${ch.colores.join(' + ')}`).join('<br>'):''; let isOpen=abierto===p.id; let notaHtml=p.notaVoz?`<div style="margin:8px 0"><span class="nota-mini">🎤 Tiene nota de voz</span><audio controls src="${p.notaVoz}"></audio></div>`:''; return `<div><div class="pedido-mini" onclick="toggleDetalle('${p.id}')"><div><b>${p.c} ${p.notaVoz?'🎤':''}</b><br><span class="small">${p.depto} • ${p.cant} Chaleco(s) • ${isOpen?'▼ Cerrar':'▶ Ver detalle'}</span></div><div style="text-align:right"><div style="font-size:12px;color:#888">Falta</div><b style="color:${p.resta===0?'#0a6b0a':'#c00'}">${p.resta===0?'✅ $0':'$'+p.resta}</b></div></div><div class="detalle ${isOpen?'show':''}"><span class="small">${chalTxt}<br>Tel: ${p.telefono||'-'} | ${p.fecha||''} | Por: ${p.por||''}</span><br>${notaHtml}<span class="small">Total $${p.total} | Abono $${p.ab} | Resta $${p.resta}</span><div class="progress"><div style="width:${pct}%"></div></div><small>${pct}% pagado</small><br>${p.pagado?'<span class="badge badge-pagado">✓ Pagado</span>':'<span class="badge badge-no">○ Falta $'+p.resta+'</span>'} ${p.listo?'<span class="badge badge-listo">✓ Listo</span>':'<span class="badge badge-no">○ No Listo</span>'}<br>${p.listo&&p.pagado?'<b style="color:#0a6b0a">📁 Ya está en Completados</b>':''}${puedeAbonar()?`<div class="abono-box"><label style="margin:0">Sumar abono</label><input id="abono-mas-${p.id}" type="number" placeholder="$ ¿Cuánto abonó?"><button class="btn-sumar" onclick="sumarAbono('${p.id}')">+ Sumar Abono</button></div>`:''}<button class="img-btn" onclick="descargarImagen('${p.id}')">⬇ Descargar imagen</button><button class="del" onclick="abrirCopiar('${p.id}')">📋 Copiar</button><button class="del" onclick="eliminar('${p.id}')">🗑 Eliminar</button></div></div>`;}
+function mostrar(){ let activos=pedidos.filter(p=>!(p.listo&&p.pagado)); let comp=pedidos.filter(p=>(p.listo&&p.pagado)); let tot=pedidos.reduce((s,x)=>s+x.total,0); let falta=pedidos.reduce((s,x)=>s+x.resta,0); document.getElementById('r-total').innerText=pedidos.length; document.getElementById('r-total-dinero').innerText='$'+tot; document.getElementById('r-resta').innerText='$'+falta; document.getElementById('r-pagado').innerText=pedidos.filter(x=>x.pagado).length; document.getElementById('r-listo').innerText=pedidos.filter(x=>x.listo).length; document.getElementById('r-comp').innerText=comp.length; document.getElementById('lista').innerHTML=activos.length?activos.map(htmlDetalle).join(''):'<p class="small">No hay pedidos pendientes.</p>'; document.getElementById('lista-reporte').innerHTML=pedidos.length?pedidos.map(p=>`<div style="background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><b>${p.c} ${p.notaVoz?'🎤':''}</b><br><span class="small">${p.depto}</span></div><span class="badge ${p.pagado?'badge-pagado':'badge-no'}">${p.pagado?'✓ Pagado':'○ Falta $'+p.resta}</span><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" ${p.listo?'checked':''} ${puedeListo()?'':'disabled'} onchange="toggleListo('${p.id}')" style="width:22px;height:22px"> Listo</label></div>`).join(''):'<p class="small">Aún no hay pedidos</p>'; document.getElementById('lista-total').innerHTML=pedidos.length?pedidos.map(p=>`<div class="lista-simple-item"><div><b>${p.c} ${p.notaVoz?'🎤':''}</b><br><span>${p.fecha||''} • ${p.depto}</span></div><div style="text-align:right"><b>$${p.total}</b><br><span style="color:${p.resta===0?'#0a6b0a':'#c00'}">${p.resta===0?'✅ Pagado':'Falta $'+p.resta}</span></div></div>`).join(''):'<p class="small">No hay pedidos</p>'; document.getElementById('total-total').innerText='Total general: $'+tot; let deud=pedidos.filter(p=>p.resta>0).sort((a,b)=>a.fechaNum-b.fechaNum); document.getElementById('lista-falta').innerHTML=deud.length?deud.map(p=>`<div class="lista-simple-item"><div><b>${p.c}</b><br><span>${p.fecha||''}</span></div><div style="text-align:right"><b style="color:#c00">Falta $${p.resta}</b><br><span>Total $${p.total}</span></div></div>`).join(''):'<p style="color:#0a6b0a">✅ Nadie debe</p>'; document.getElementById('total-falta').innerText='Falta cobrar total: $'+falta; document.getElementById('lista-completados').innerHTML=comp.length?comp.map(p=>`<div class="completado-item" onclick="abrirCopiar('${p.id}')"><div><b>${p.c} 📋</b><br><span class="small">${p.depto} • ${p.fecha}</span></div><span style="font-size:12px;color:#0a6b0a">Toca para copiar</span></div>`).join(''):'<p class="small">Aún no hay completados</p>';}
+window.subirMuestrario=async()=>{ let nom=document.getElementById('m-nombre').value.trim(); let desc=document.getElementById('m-desc').value.trim(); let file=document.getElementById('m-foto').files[0]; if(!nom){alert('Ponle nombre'); return;} if(!file){alert('Elige una foto'); return;} let reader=new FileReader(); reader.onload=async()=>{ await addDoc(collection(db,'muestrario'),{nombre:nom,desc,foto:reader.result,por:usuarioActual,fecha:new Date().toLocaleString(),fechaNum:Date.now()}); document.getElementById('m-nombre').value=''; document.getElementById('m-desc').value=''; document.getElementById('m-foto').value=''; alert('Foto subida ✅ Ya la ve la otra persona');}; reader.readAsDataURL(file);}
+window.borrarMuest=async(id)=>{ if(confirm('¿Borrar esta foto?')) await deleteDoc(doc(db,'muestrario',id));}
+function mostrarMuest(){ document.getElementById('lista-muest').innerHTML=muestras.length?muestras.map(m=>`<div class="muest-card"><img class="muest-img" src="${m.foto}"><b style="font-size:17px;display:block;margin-top:8px">${m.nombre}</b><span class="small">${m.desc||''}<br>Por: ${m.por||''} • ${m.fecha||''}</span><button onclick="borrarMuest('${m.id}')" style="background:#eee;color:#c00;margin-top:8px;padding:10px;font-size:13px">🗑 Borrar foto</button></div>`).join(''):'<p class="small" style="text-align:center">Aún no hay fotos</p>';}
+if(usuarioActual) mostrarApp();
+</script></body></html>
