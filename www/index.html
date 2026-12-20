@@ -359,11 +359,12 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 let pedidos = [];
 let muestras = [];
-let __sincronizando = false;
+let __syncPedidos = false;
+let __syncMuestras = false;
 function escucharFirebase(){
   let db = window.__db; let fs = window.__fs; if(!db) return;
   fs.onSnapshot(fs.query(fs.collection(db,'pedidos'), fs.orderBy('fechaNum','desc')), snap=>{
-    if(__sincronizando) return;
+    if(__syncPedidos) return;
     pedidos = snap.docs.map(d=>{ let p=d.data(); p._fid=d.id; return p; });
     pedidos = pedidos.map(function(p) {
       if (!p.chalecos) {
@@ -387,32 +388,23 @@ function escucharFirebase(){
     mostrar();
   });
   fs.onSnapshot(fs.query(fs.collection(db,'muestrario'), fs.orderBy('fechaNum','desc')), snap=>{
-    if(__sincronizando) return;
+    if(__syncMuestras) return;
     muestras = snap.docs.map(d=>{ let m=d.data(); m._fid=d.id; if(m.foto && !m.fotos) m.fotos=[m.foto]; if(m.foto2 && m.fotos && m.fotos.length<2) m.fotos.push(m.foto2); return m; });
     mostrar();
   });
 }
 async function guardar() {
   let db = window.__db; let fs = window.__fs; if(!db){ mostrar(); return; }
-  __sincronizando = true;
+  __syncPedidos = true;
   try{
     let snap = await fs.getDocs(fs.collection(db,'pedidos'));
     for(let d of snap.docs){ await fs.deleteDoc(fs.doc(db,'pedidos',d.id)); }
     for(let p of pedidos){ let copia = JSON.parse(JSON.stringify(p)); delete copia._fid; await fs.addDoc(fs.collection(db,'pedidos'), copia); }
   }catch(e){ console.log(e); }
-  __sincronizando = false;
+  __syncPedidos = false;
   mostrar();
 }
-async function guardarMuestras() {
-  let db = window.__db; let fs = window.__fs; if(!db){ return; }
-  __sincronizando = true;
-  try{
-    let snap = await fs.getDocs(fs.collection(db,'muestrario'));
-    for(let d of snap.docs){ await fs.deleteDoc(fs.doc(db,'muestrario',d.id)); }
-    for(let m of muestras){ let copia = JSON.parse(JSON.stringify(m)); delete copia._fid; if(!copia.fechaNum) copia.fechaNum = Date.now(); await fs.addDoc(fs.collection(db,'muestrario'), copia); }
-  }catch(e){ alert('Las fotos están muy pesadas, elige fotos más chicas'); }
-  __sincronizando = false;
-}
+async function guardarMuestras() { mostrar(); }
 let cantSel = 0, chalecosSel = [], abierto = -1, carpetaAbierta = false, copiarIdx = -1, ticketIdx = -1, notaVozActual = '', grabando = false, timerVoz = null, segVoz = 0, fotosMuestraTemp = [];
 let mediaRecorder = null, chunksVoz = [], streamVoz = null;
 function mostrarErrorVoz(m) {
@@ -764,14 +756,32 @@ function confirmarCopiar() {
   alert('Pedido copiado ✅ para ' + nn);
   ir('guardados');
 }
-function leerArchivoComoDataURL(file) {
-  return new Promise(function(res, rej) {
-    if (!file) { res(''); return; }
-    let r = new FileReader();
-    r.onload = function() { res(r.result); };
-    r.onerror = function() { rej(); };
-    r.readAsDataURL(file);
+function comprimirImagen(file) {
+  return new Promise(function(res) {
+    let reader = new FileReader();
+    reader.onload = function(e){
+      let img = new Image();
+      img.onload = function(){
+        let max = 800;
+        let w = img.width, h = img.height;
+        if (w > max || h > max) {
+          let escala = Math.min(max / w, max / h);
+          w = Math.round(w * escala); h = Math.round(h * escala);
+        }
+        let cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        let ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        try { res(cv.toDataURL('image/jpeg', 0.7)); } catch(err){ res(e.target.result); }
+      };
+      img.onerror = function(){ res(e.target.result); };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
   });
+}
+function leerArchivoComoDataURL(file) {
+  return comprimirImagen(file);
 }
 let tabMuestrario = 'ver';
 function cambiarTabMuestrario(tab) {
@@ -807,8 +817,14 @@ async function agregarMuestra() {
   }
   if (!nombre) { alert('Falta el nombre de la muestra'); return; }
   if (!fotos.length && !desc) { alert('Agrega al menos 1 foto o una descripción'); return; }
-  muestras.unshift({ nombre: nombre, desc: desc, fotos: fotos, fecha: new Date().toLocaleString(), fechaNum: Date.now(), por: U || '' });
-  guardarMuestras();
+  let nueva = { nombre: nombre, desc: desc, fotos: fotos, fecha: new Date().toLocaleString(), fechaNum: Date.now(), por: U || '' };
+  let db = window.__db; let fs = window.__fs;
+  if (db && fs) {
+    __syncMuestras = true;
+    try { await fs.addDoc(fs.collection(db,'muestrario'), JSON.parse(JSON.stringify(nueva))); } catch(e){ alert('No se pudo subir. La foto está muy pesada, elige una más chica.'); __syncMuestras = false; return; }
+    __syncMuestras = false;
+  }
+  muestras.unshift(nueva);
   document.getElementById('muestra-nombre').value = '';
   document.getElementById('muestra-desc').value = '';
   document.getElementById('muestra-fotos').value = '';
@@ -817,10 +833,16 @@ async function agregarMuestra() {
   fotosMuestraTemp = [];
   mostrar();
   cambiarTabMuestrario('ver');
-  alert('Muestra guardada ✅');
+  alert('Muestra guardada ✅ Ya se ve en los 2 teléfonos');
 }
-function eliminarMuestra(i) {
-  if (confirm('¿Eliminar esta muestra?')) { muestras.splice(i, 1); guardarMuestras(); mostrar(); }
+async function eliminarMuestra(i) {
+  if (!confirm('¿Eliminar esta muestra?')) return;
+  let m = muestras[i];
+  let db = window.__db; let fs = window.__fs;
+  if (m && m._fid && db && fs) {
+    try { await fs.deleteDoc(fs.doc(db,'muestrario', m._fid)); } catch(e){}
+  }
+  muestras.splice(i, 1); mostrar();
 }
 function verMuestraGrande(i) {
   let m = muestras[i];
