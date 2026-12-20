@@ -232,11 +232,11 @@
           <label>Descripción</label>
           <input id="muestra-desc" placeholder="Ej: Gabardina amarilla con bolsa interna, talla M...">
           <label>📸 Fotos - 2 fotos</label>
-          <div class="subir-fotos-box" onclick="document.getElementById('muestra-fotos').click()">
+          <label class="subir-fotos-box" for="muestra-fotos">
             <b>📸 Pica aquí para elegir las 2 fotos</b>
             <span>Se abre tu galería y seleccionas las 2 fotos juntas</span>
-            <input id="muestra-fotos" type="file" accept="image/*" multiple onchange="previsualizarFotosMuestra()">
-          </div>
+            <input id="muestra-fotos" type="file" accept="image/*" multiple onchange="previsualizarFotosMuestra(event)">
+          </label>
           <div id="preview-fotos-muestra" class="preview-fotos"></div>
           <p id="txt-fotos-muestra" class="small" style="margin: 6px 0 0;">Sin fotos todavía. Puedes elegir 1 o 2.</p>
           <button onclick="agregarMuestra()" style="background: #0a6b0a; margin-top: 10px;">✅ Guardar Muestra</button>
@@ -816,8 +816,9 @@ function cambiarTabMuestrario(tab) {
   if (b1) { b1.style.background = tab === 'ver' ? '#111' : '#eee'; b1.style.color = tab === 'ver' ? '#fff' : '#333'; }
   if (b2) { b2.style.background = tab === 'crear' ? '#111' : '#eee'; b2.style.color = tab === 'crear' ? '#fff' : '#333'; }
 }
-async function previsualizarFotosMuestra() {
+async function previsualizarFotosMuestra(e) {
   let input = document.getElementById('muestra-fotos');
+  if (e && e.target && e.target.files) input = e.target;
   let files = Array.from(input.files || []).slice(0, 2);
   fotosMuestraTemp = [];
   let prev = document.getElementById('preview-fotos-muestra');
